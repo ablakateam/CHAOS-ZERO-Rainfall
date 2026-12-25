@@ -1,0 +1,60 @@
+name: 🐞 Something broke / Что-то сломалось
+description: The game crashed, looked wrong or did something it should not
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing! English or Russian, both are fine. / Спасибо за проверку! Можно по-русски.
+        **This page is public.** Please leave out names, e-mail addresses and other private things. / **Эта страница открыта для всех.** Не пишите здесь личных данных.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Что произошло?
+      description: What did you do, what did you see, what did you expect? / Что вы делали, что увидели и чего ожидали?
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: How bad is it? / Насколько это серьёзно?
+      options:
+        - It looks or sounds wrong / Неправильно выглядит или звучит
+        - The game does not play as it should / Игра ведёт себя неправильно
+        - The game closed by itself / Игра закрылась сама
+        - The game does not start or install / Игра не запускается или не ставится
+        - The whole computer froze or the screen went dark / Завис весь компьютер или погас экран
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where? / Где?
+      options: [ECHO, DUEL, SOLO, Menu / Меню, Settings / Настройки, Installer / Установка]
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card and driver / Видеокарта и драйвер
+      placeholder: GeForce RTX 4060, 591.44
+    validations:
+      required: true
+  - type: input
+    id: display
+    attributes:
+      label: Monitor and resolution / Монитор и разрешение
+      placeholder: 2560×1440, 144 Hz, full screen / на весь экран
+  - type: input
+    id: version
+    attributes:
+      label: Version / Версия
+      value: Beta 1 (R13)
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Picture or video / Картинка или видео
+      description: Drag it here. / Перетащите сюда.

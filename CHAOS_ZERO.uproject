@@ -1,0 +1,58 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Games",
+  "Modules": [
+    {
+      "Name": "ZeroDisplay",
+      "Type": "Runtime",
+      "LoadingPhase": "PostConfigInit"
+    },
+    {
+      "Name": "CHAOS_ZERO",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ],
+  "Plugins": [
+    { "Name": "WmfMedia", "Enabled": true, "PlatformAllowList": ["Win64"] },
+    { "Name": "HairStrands", "Enabled": true },
+    { "Name": "RigLogic", "Enabled": true },
+    { "Name": "MetaHumanSDK", "Enabled": true },
+    { "Name": "Fracture", "Enabled": true, "TargetAllowList": ["Editor"] },
+    { "Name": "PlanarCut", "Enabled": true, "TargetAllowList": ["Editor"] },
+    { "Name": "SmartObjects", "Enabled": true },
+    { "Name": "GameplayInteractions", "Enabled": true },
+    { "Name": "LiveLink", "Enabled": true },
+    { "Name": "GameplayCameras", "Enabled": true },
+    { "Name": "MotionWarping", "Enabled": true },
+    { "Name": "EnhancedInput", "Enabled": true },
+    { "Name": "CurveExpression", "Enabled": true },
+    { "Name": "DrawDebugLibrary", "Enabled": true },
+    { "Name": "Mover", "Enabled": true },
+    { "Name": "MovieSceneAnimMixer", "Enabled": true },
+    { "Name": "PoseSearch", "Enabled": true },
+    { "Name": "Chooser", "Enabled": true },
+    { "Name": "BlendStack", "Enabled": true },
+    {
+      "Name": "AnimationWarping",
+      "Enabled": true
+    },
+    {
+      "Name": "IKRig",
+      "Enabled": true
+    },
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true
+    },
+    {
+      "Name": "EditorScriptingUtilities",
+      "Enabled": true
+    },
+    {
+      "Name": "Niagara",
+      "Enabled": true
+    }
+  ]
+}

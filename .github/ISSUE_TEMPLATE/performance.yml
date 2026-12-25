@@ -1,0 +1,38 @@
+name: 🖥️ How it runs / Как идёт игра
+description: Tell us how smooth it is on your computer, good or bad
+title: "[Speed] "
+labels: [performance]
+body:
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card / Видеокарта
+    validations:
+      required: true
+  - type: input
+    id: cpu
+    attributes:
+      label: Processor and memory / Процессор и память
+      placeholder: Ryzen 5 7600, 32 GB
+  - type: input
+    id: display
+    attributes:
+      label: Resolution and quality / Разрешение и качество
+      placeholder: 1920×1080, HIGH, render resolution 100 %
+    validations:
+      required: true
+  - type: dropdown
+    id: feel
+    attributes:
+      label: How does it feel? / Как ощущается?
+      options:
+        - Smooth all the time / Всё время плавно
+        - Smooth, but it stutters when buildings fall / Плавно, но дёргается, когда падают дома
+        - Playable, not smooth / Играть можно, но не плавно
+        - Not playable / Играть нельзя
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else? / Что-нибудь ещё?

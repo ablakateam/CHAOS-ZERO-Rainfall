@@ -1,0 +1,17 @@
+/Binaries/
+/Build/*
+!/Build/Windows/
+/Build/Windows/*
+!/Build/Windows/Application.ico
+/Builds/
+/Content/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Tests/
+/Installer/Payload.iss
+__pycache__/
+*.sln
+*.slnx
+.vs/
+.vscode/

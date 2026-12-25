@@ -1,0 +1,23 @@
+﻿CHAOS ZERO, BETA LICENCE
+
+© 2026 Ablaka × EboxLab. All rights reserved.
+
+You may
+• install and play this beta free of charge, on as many of your own computers as you like;
+• record, stream and publish what you play, with or without income from it;
+• write about the game and tell us what is wrong with it.
+
+Please do not
+• sell the game or offer changed copies of it;
+• take its pictures, models, music or sounds out for use somewhere else;
+• use the names and marks shown in the game as your own.
+
+This is a beta. It is given as it is, without a promise that it is free of faults or fit for a purpose. As far as the law allows, the authors are not liable for damage that comes from using it. Save your work before you play.
+
+The game does not collect or send any data about you. Setup itself connects to GitHub only to download the game files.
+
+The source code has its own licence on the page of the project.
+
+CHAOS ZERO uses Unreal® Engine. Unreal® is a trademark or registered trademark of Epic Games, Inc. in the United States of America and elsewhere. Unreal® Engine, Copyright 1998 – 2026, Epic Games, Inc. All rights reserved.
+
+Typefaces and other parts by third parties keep their own licences. They are in the folder Licenses.
