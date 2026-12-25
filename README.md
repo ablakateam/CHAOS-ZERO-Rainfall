@@ -12,12 +12,12 @@
 <h3>🌧️ A rainy street. One rival. Every building can come down.</h3>
 
 <p>
-<a href="#-install"><b>⬇️ Install</b></a> &nbsp;·&nbsp;
+<a href="#-install"><b>📥 Install</b></a> &nbsp;·&nbsp;
 <a href="#-what-you-need"><b>💻 What you need</b></a> &nbsp;·&nbsp;
 <a href="#-controls"><b>🎮 Controls</b></a> &nbsp;·&nbsp;
 <a href="#-three-ways-to-play"><b>🌀 Modes</b></a> &nbsp;·&nbsp;
 <a href="#-help-us-test"><b>🧪 Test with us</b></a> &nbsp;·&nbsp;
-<a href="#-for-developers"><b>🛠️ Developers</b></a> &nbsp;·&nbsp;
+<a href="#-for-developers"><b>🧰 Developers</b></a> &nbsp;·&nbsp;
 <a href="README.ru.md"><b>🇷🇺 По-русски</b></a>
 </p>
 
@@ -106,7 +106,7 @@ We have measured on **one** computer only: GeForce RTX 3080 Ti, Core i9-12900K, 
 
 </details>
 
-## ⬇️ Install
+## 📥 Install
 
 > [!WARNING]
 > **Save your work before you start the game.** On our own development computer the whole PC froze five times when the game was started or its resolution was changed on the monitor. We have not found the cause and do not know yet whether the game is to blame. If the picture flickers or disappears, please close the game and [tell us](https://github.com/ablakateam/CHAOS-ZERO-Rainfall/issues/new/choose).
@@ -187,7 +187,7 @@ This is a beta. We want to hear what broke, what felt wrong and what you liked.
 
 </details>
 
-## 🛠️ For developers
+## 🧰 For developers
 
 The complete C++ source of the game is here, about 45,000 lines, together with its configuration, the tools that build and test it and the script of the installer. The art, animation and sound are **not** in the repository, because a part of them comes from Epic's sample packs and may only be passed on inside the finished game.
 
