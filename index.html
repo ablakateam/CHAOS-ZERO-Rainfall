@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHAOS ZERO: the trailer and eleven clips</title>
+<meta name="description" content="Watch the trailer of CHAOS ZERO, a free game for Windows in which every building can come down, and eleven short clips.">
+<meta property="og:title" content="CHAOS ZERO: the trailer and eleven clips">
+<meta property="og:description" content="A rainy street, one rival, and every building can come down. Free beta for Windows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/">
+<meta property="og:image" content="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/card.png">
+<meta property="og:video" content="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/clips/trailer.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1920">
+<meta property="og:video:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "CHAOS ZERO", "description": "A free duel game for Windows in which the city is the weapon. One hit breaks a building, it leans and falls floor by floor. Bury your rival before they bury you.", "url": "https://github.com/ablakateam/CHAOS-ZERO-Rainfall", "image": "https://ablakateam.github.io/CHAOS-ZERO-Rainfall/card.png", "genre": ["Action", "Third-person"], "gamePlatform": "PC", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "Game", "playMode": "SinglePlayer", "author": {"@type": "Organization", "name": "Ablaka × EboxLab"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://github.com/ablakateam/CHAOS-ZERO-Rainfall/releases/latest"}, "trailer": {"@type": "VideoObject", "name": "CHAOS ZERO, the trailer", "description": "The whole game in 78 seconds: one rival, four weapons, three ways to play.", "thumbnailUrl": "https://ablakateam.github.io/CHAOS-ZERO-Rainfall/posters/trailer.webp", "uploadDate": "2026-12-26T22:00:00Z", "duration": "PT1M18S", "contentUrl": "https://ablakateam.github.io/CHAOS-ZERO-Rainfall/clips/trailer.mp4"}}</script>
+<meta name="theme-color" content="#071820">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23071820'/%3E%3Cpath d='M9 23 23 9M16 6a10 10 0 1 0 0 20 10 10 0 0 0 0-20z' fill='none' stroke='%23ff6630' stroke-width='3.4'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Chakra;src:url(fonts/chakra.woff) format("woff");font-display:swap}
+@font-face{font-family:Body;src:url(fonts/body.woff) format("woff");font-display:swap}
+:root{
+ --night:#071820;      /* the wet street */
+ --board:#02090d;      /* the glass of the station sign */
+ --rail:#17414a;       /* a stretch of line nobody has travelled yet */
+ --teal:#3fe9e2;       /* the lit stop */
+ --sodium:#ff6630;     /* street lamps, and everything that can be pressed */
+ --paper:#f6f3e6;
+ --fog:#a3bcc0;
+}
+*{box-sizing:border-box}
+html{background:var(--night);color:var(--paper);font:18px/1.45 Body,"Roboto Condensed","Arial Narrow",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(7,24,32,.62),rgba(7,24,32,.35) 45%,rgba(7,24,32,.86)),url(street.webp) center/cover}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sodium);outline-offset:3px;border-radius:4px}
+.top,.foot,main{width:min(1180px,100% - 48px);margin-inline:auto}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0 18px}
+.top img{display:block;width:210px;height:auto}
+.get{display:inline-block;padding:11px 20px 12px;background:var(--sodium);color:#160600;font-family:Chakra,sans-serif;font-size:17px;text-decoration:none;border-radius:3px}
+.get:hover{background:#ff8152}
+
+main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,5vw,76px);align-items:start}
+.screen{position:relative;height:min(100dvh - 150px,900px);min-height:460px;aspect-ratio:9/16;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(63,233,226,.28),0 26px 70px rgba(0,0,0,.6)}
+.screen video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.play{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.play[hidden]{display:none}
+.play span{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;background:var(--sodium);box-shadow:0 10px 34px rgba(0,0,0,.5);transition:scale .18s}
+.play:hover span{scale:1.07}
+.play svg{width:42px;height:42px;margin-left:7px;fill:#160600}
+.play:focus-visible{outline-offset:-6px}
+
+/* The trailer is a wide film: it takes the room, and the sign moves aside. */
+.wide .top,.wide .foot,.wide main{width:min(1560px,100% - 48px)}
+.wide main{grid-template:auto 1fr/minmax(0,1fr) 420px;gap:26px clamp(24px,2.6vw,44px)}
+.wide .screen{height:auto;min-height:0;aspect-ratio:16/9;width:min(100%,(100dvh - 150px)*16/9);justify-self:end}
+.wide .sign{grid-area:1/2/3}
+.wide h1{font-size:24px}.wide .stop b{font-size:18px}
+.about{display:none;max-width:56ch}
+.wide .about{display:block}
+.about h2{margin:0 0 8px;font:400 clamp(25px,2.4vw,36px)/1.12 Chakra,sans-serif;text-wrap:balance}
+.about p{margin:0;font-size:20px;text-wrap:pretty}
+
+/* The station sign of the menu, on its two posts. */
+.sign{position:relative;padding-bottom:86px}
+.sign::before,.sign::after{content:"";position:absolute;bottom:0;width:13px;height:86px;background:linear-gradient(#0000 20px,#ffc65a 20px 30px,#0000 30px 36px,#ffc65a 36px 46px,#0000 46px),linear-gradient(90deg,#0c1a20,#2a4048 45%,#0a161b)}
+.sign::before{left:44px}.sign::after{right:44px}
+.board{background:var(--board);border-top:5px solid var(--teal);border-bottom:7px solid #0f2a31;padding:22px 26px 14px;box-shadow:0 22px 60px rgba(0,0,0,.55)}
+h1{margin:0 0 14px;font:400 27px/1.15 Chakra,sans-serif;letter-spacing:.01em;text-wrap:balance}
+ol{list-style:none;margin:0;padding:0}
+li{--done:0;position:relative}
+/* The line. It fills while the clip runs, like a train on its way to the next stop. */
+li::before,li::after{content:"";position:absolute;left:8px;top:26px;bottom:-26px;width:4px;background:var(--rail)}
+li::after{background:var(--teal);transform-origin:top;transform:scaleY(var(--done))}
+li:last-child::before,li:last-child::after{display:none}
+.stop{display:grid;grid-template-columns:20px 72px 1fr auto;column-gap:15px;align-items:center;padding:5px 8px 5px 0;text-decoration:none;border-radius:3px;color:var(--fog)}
+.stop::before{content:"";z-index:1;width:16px;height:16px;margin-left:2px;border-radius:50%;background:var(--board);border:4px solid var(--rail);box-sizing:border-box}
+.stop img{display:block;width:72px;height:40px;object-fit:cover;border-radius:2px;filter:saturate(.75) brightness(.8)}
+.stop b{font:400 20px/1.15 Chakra,sans-serif}
+.stop time{font-variant-numeric:tabular-nums;font-size:17px}
+.stop:hover{color:var(--paper)}
+.stop:hover img{filter:none}
+li.seen .stop::before{border-color:var(--teal)}
+li.now .stop{color:var(--paper)}
+li.now .stop::before{width:20px;height:20px;margin-left:0;border-color:var(--sodium);background:var(--sodium)}
+li.now .stop img{filter:none;box-shadow:0 0 0 2px var(--teal)}
+li.now .stop b{color:var(--teal)}
+.more{display:none;margin:2px 0 10px 122px;max-width:46ch}
+li.now .more{display:block}
+.more p{margin:0 0 6px;text-wrap:pretty}
+.more button{padding:0;border:0;background:none;color:var(--sodium);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.more button:hover{color:#ff9a74}
+
+.foot{padding:20px 0 26px;color:var(--fog);font-size:16px;display:flex;flex-wrap:wrap;gap:6px 26px}
+.foot p{margin:0}
+
+@media (max-width:1180px){
+ .wide main{grid-template:none/minmax(0,1fr)}.wide .sign{grid-area:auto}
+ .wide .screen{justify-self:center}
+}
+@media (max-width:860px){
+ .top{padding:14px 0}.top img{width:158px}.get{padding:9px 14px 10px;font-size:16px}
+ .top,.foot,main{width:min(560px,100% - 28px)}
+ main{grid-template-columns:minmax(0,1fr);gap:20px}
+ .screen{height:auto;min-height:0;width:min(100%,(100dvh - 120px)*9/16);margin-inline:auto}
+ .wide .top,.wide .foot,.wide main{width:min(560px,100% - 28px)}.wide .screen{width:100%}
+ .wide .play span{width:70px;height:70px}.wide .play svg{width:28px;height:28px;margin-left:5px}.about p{font-size:18px}
+ .board{padding:18px 14px 10px}
+ .stop{grid-template-columns:20px 64px 1fr auto;column-gap:12px}.stop img{width:64px;height:36px}.stop b{font-size:19px}
+ .more{margin-left:108px}
+}
+@media (min-width:861px) and (max-height:900px){
+ .stop{padding-block:3px}.stop img{height:34px;width:61px}.stop{grid-template-columns:20px 61px 1fr auto}.more{margin-left:111px}
+ h1{font-size:24px;margin-bottom:10px}.board{padding-top:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a href="https://github.com/ablakateam/CHAOS-ZERO-Rainfall"><img src="wordmark.webp" width="640" height="89" alt="CHAOS ZERO, the page of the game on GitHub"></a>
+ <a class="get" href="https://github.com/ablakateam/CHAOS-ZERO-Rainfall/releases/latest">Get the free beta</a>
+</header>
+
+<main>
+ <div class="screen">
+  <video id="film" playsinline preload="none"></video>
+  <button class="play" id="play" type="button"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5v19l16-9.5z"/></svg></span></button>
+ </div>
+ <section class="about">
+  <h2>The city is the weapon</h2>
+  <p>One hit is enough to break a building. It leans for about two seconds, then falls floor by floor towards the side you hit. Bury your rival before they bury you.</p>
+ </section>
+ <div class="sign">
+  <nav class="board" aria-labelledby="name">
+   <h1 id="name">The trailer and eleven clips</h1>
+   <ol id="line"></ol>
+   <noscript>This page needs JavaScript to play the clips. The game is at <a href="https://github.com/ablakateam/CHAOS-ZERO-Rainfall">github.com/ablakateam/CHAOS-ZERO-Rainfall</a>.</noscript>
+  </nav>
+ </div>
+</main>
+
+<footer class="foot">
+ <p>Filmed in the game itself. The scenes and the camera are staged.</p>
+ <p>© 2026 Ablaka × EboxLab</p>
+</footer>
+
+<script>
+const stops = [{"slug": "trailer", "title": "The trailer", "line": "Start here: the whole game in 78 seconds. One rival, four weapons, three ways to play.", "seconds": 78, "wide": true}, {"slug": "how-to", "title": "How to destroy a city", "line": "Four steps. You need one stone and a place to run to.", "seconds": 21, "wide": false}, {"slug": "echo", "title": "Fight beside yourself", "line": "ECHO turns time back three times. What you did last turn happens again, next to you.", "seconds": 20, "wide": false}, {"slug": "buried", "title": "Two seconds", "line": "A building leans before it falls. That is all the warning you get.", "seconds": 24, "wide": false}, {"slug": "six-ways", "title": "Six ways down", "line": "The same building, hit the same way, and six endings.", "seconds": 19, "wide": false}, {"slug": "all-in", "title": "Bring it all down", "line": "One city, one rival, four weapons.", "seconds": 21, "wide": false}, {"slug": "versus", "title": "Nova against Axiom", "line": "Both throw. The camera rides out with one stone and back with the other.", "seconds": 16, "wide": false}, {"slug": "one-flight", "title": "One flight", "line": "A drone goes over the roofs, under the bridges and through everything that falls.", "seconds": 18, "wide": false}, {"slug": "one-stone", "title": "It takes one stone", "line": "A hundred years to build a city. Then somebody throws.", "seconds": 23, "wide": false}, {"slug": "menu", "title": "Pick your chaos", "line": "Every stop on the station sign, and what waits behind it.", "seconds": 19, "wide": false}, {"slug": "settings", "title": "Your city, your rules", "line": "Turn the effects to zero. Then turn them up.", "seconds": 21, "wide": false}, {"slug": "from-above", "title": "Now watch it", "line": "After a SOLO round a drone shows you what you did to the street.", "seconds": 18, "wide": false}];
+const film = document.getElementById('film'), play = document.getElementById('play'), line = document.getElementById('line');
+const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+let now = -1, over = false;
+
+stops.forEach((s, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<a class="stop" href="#${s.slug}"><img src="posters/${s.slug}-small.webp" width="192" height="108" alt="" loading="lazy"><b></b><time>${clock(s.seconds)}</time></a><div class="more"><p></p><button type="button">Copy the link to this clip</button></div>`;
+  li.querySelector('b').textContent = s.title;
+  li.querySelector('p').textContent = s.line;
+  li.querySelector('a').addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    go(i, true);
+    if (matchMedia('(max-width:860px)').matches) film.scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+  });
+  li.querySelector('button').addEventListener('click', async e => {
+    const b = e.currentTarget, link = location.origin + location.pathname + '#' + s.slug;
+    try { await navigator.clipboard.writeText(link); b.textContent = 'Link copied'; }
+    catch { b.textContent = link; }
+    setTimeout(() => b.textContent = 'Copy the link to this clip', 2600);
+  });
+  line.append(li);
+});
+
+function go(i, run) {
+  const s = stops[i];
+  if (i !== now) {
+    if (now >= 0) line.children[now].classList.remove('now');
+    now = i;
+    const li = line.children[i];
+    li.classList.add('now');
+    li.style.setProperty('--done', 0);
+    [...line.children].forEach((x, j) => { const a = x.querySelector('a'); j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
+    document.body.classList.toggle('wide', s.wide);
+    over = false;
+    film.poster = `posters/${s.slug}.webp`;
+    film.src = `clips/${s.slug}.mp4`;
+    film.setAttribute('aria-label', s.title);
+    play.setAttribute('aria-label', `Play “${s.title}”`);
+    play.hidden = false;
+    film.controls = false;
+    history.replaceState(null, '', '#' + s.slug);
+  }
+  if (run) film.play().catch(() => { play.hidden = false; });
+}
+play.addEventListener('click', () => { film.play(); film.focus(); });
+film.addEventListener('play', () => {
+  play.hidden = true;
+  film.controls = true;
+  if (over && film.currentTime > film.duration - 1.2) film.currentTime = 0;
+  over = false;
+});
+film.addEventListener('timeupdate', () => { if (film.duration) line.children[now].style.setProperty('--done', film.currentTime / film.duration); });
+film.addEventListener('ended', () => {
+  line.children[now].classList.add('seen');
+  line.children[now].style.setProperty('--done', 1);
+  if (stops[now].wide) {                   // It fades to black. Go back to the card that says where the game is, and leave it there.
+    over = true;
+    film.currentTime = film.duration - 1;
+    return;
+  }
+  if (now + 1 < stops.length) go(now + 1, true); else play.hidden = false;
+});
+const asked = () => Math.max(0, stops.findIndex(s => '#' + s.slug === location.hash));
+addEventListener('hashchange', () => go(asked(), false));
+go(asked(), false);
+</script>
+</body>
+</html>
