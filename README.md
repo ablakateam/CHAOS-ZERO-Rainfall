@@ -2,6 +2,12 @@
 
 <a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#trailer"><img src="media/trailer.webp" alt="CHAOS ZERO. Watch the trailer, 78 seconds: Nova throws a stone, a building leans and comes down, she runs out from under the debris" width="100%"></a>
 
+<br><br>
+
+<a href="https://github.com/ablakateam/CHAOS-ZERO-Rainfall/releases/download/beta-1/CHAOS-ZERO-Beta1-Setup.exe"><img src="media/download.png" alt="Download CHAOS ZERO for Windows, free beta, 2.7 GB" width="380"></a>
+
+<sub>You get a small Setup of 11 MB. It checks your computer and downloads the game. If Windows warns: <b>More info → Run anyway</b>, <a href="#-install">here is why</a>.</sub>
+
 <br>
 
 <a href="https://github.com/ablakateam/CHAOS-ZERO-Rainfall/releases"><img src="https://img.shields.io/badge/release-Beta%201-FF6630?style=for-the-badge&labelColor=0a0e12" alt="Beta 1"></a>
