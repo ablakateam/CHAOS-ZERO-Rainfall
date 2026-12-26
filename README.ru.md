@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="media/banner.webp" alt="CHAOS ZERO. Нова идёт навстречу с камнем в руке, за спиной рушится дом" width="100%">
+<a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#trailer"><img src="media/trailer.webp" alt="CHAOS ZERO. Смотреть трейлер, 78 секунд: Нова бросает камень, дом кренится и рушится, она выбегает из-под обломков" width="100%"></a>
 
 <br>
 
@@ -49,7 +49,9 @@
 
 ## 🎬 Ролики
 
-Короткие ролики, снятые в самой игре, надписи на английском. Нажмите на обложку, и ролик откроется в браузере.
+**[▶️ Трейлер](https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#trailer)** показывает всю игру за 78 секунд. Включите звук.
+
+Короткие ролики показывают каждый что-то одно. Всё снято в самой игре, надписи на английском. Нажмите на обложку, и ролик откроется в браузере.
 
 <table>
 <tr>
@@ -60,7 +62,7 @@
 </tr>
 </table>
 
-**[▶️ Все одиннадцать роликов](https://ablakateam.github.io/CHAOS-ZERO-Rainfall/)**
+**[▶️ Трейлер и все одиннадцать роликов](https://ablakateam.github.io/CHAOS-ZERO-Rainfall/)**
 
 ## 🌀 Три режима
 

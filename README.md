@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="media/banner.webp" alt="CHAOS ZERO. Nova walks towards you with a stone in hand while a building falls behind her" width="100%">
+<a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#trailer"><img src="media/trailer.webp" alt="CHAOS ZERO. Watch the trailer, 78 seconds: Nova throws a stone, a building leans and comes down, she runs out from under the debris" width="100%"></a>
 
 <br>
 
@@ -49,7 +49,9 @@ One hit is enough to break a building. It shudders, leans for about two seconds 
 
 ## 🎬 Watch
 
-Short clips, filmed in the game itself. Click one and it plays in your browser.
+**[▶️ The trailer](https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#trailer)** shows the whole game in 78 seconds. Turn the sound on.
+
+The short clips each show one thing. Everything is filmed in the game itself. Click a cover and it plays in your browser.
 
 <table>
 <tr>
@@ -60,7 +62,7 @@ Short clips, filmed in the game itself. Click one and it plays in your browser.
 </tr>
 </table>
 
-**[▶️ All eleven clips](https://ablakateam.github.io/CHAOS-ZERO-Rainfall/)**
+**[▶️ The trailer and all eleven clips](https://ablakateam.github.io/CHAOS-ZERO-Rainfall/)**
 
 ## 🌀 Three ways to play
 
