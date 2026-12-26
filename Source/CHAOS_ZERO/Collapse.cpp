@@ -7,6 +7,9 @@
 #include "City37.h"
 #include "Duel8.h"
 #include "Topple10.h"
+#include "Rigid13.h"
+#include "Recall13.h"
+#include "PhysicsEngine/BodySetup.h"
 #include "Engine/World.h"
 #include "UObject/ObjectKey.h"
 #include "PhysicsEngine/BodyInstance.h"
@@ -50,7 +53,6 @@ struct FRubbleIndex5
 };
 
 namespace {
-constexpr int MaxFalls=104;
 constexpr int MaxSites=5;
 constexpr int MaxRunout=220;
 // District.cpp lays a 118 m ground slab. Start a conservative final descent
@@ -131,7 +133,7 @@ void ClearSite(FFireSite& Site)
 // The broad phase only rejects distant pairs. A crush requires a capsule
 // sweep against this mesh's actual simple collision, including during runout.
 void CheckHeavyContact(AZeroRunner& Runner,UStaticMeshComponent* Body,const FTransform& Before,
-                       double Dt,bool Tail,bool& Struck)
+                       double Dt,bool Tail,bool& Struck,bool& Bruised13)
 {
  if(Struck||Runner.Crushed||Runner.Screen!=EScreen::Run||Dt<=0.)return;
  const FTransform Now=Body->GetComponentTransform();
@@ -211,9 +213,15 @@ void CheckHeavyContact(AZeroRunner& Runner,UStaticMeshComponent* Body,const FTra
    const FVector Local=FQuat::Slerp(Before.GetRotation(),FinalRotation,At).UnrotateVector(Point-Hub);
    const FVector Velocity=(Travel+FinalRotation.RotateVector(Local)-Before.GetRotation().RotateVector(Local))/Dt;
    if(Runner.Versus8&&!Weight8::Lethal(*Body,Velocity,Point.Z-Centre.Z)){
-    if(Velocity.Size()>150.){
+    if(Velocity.Size()>150.&&!Bruised13){
      Runner.Hurt8(Point,Velocity.GetClampedToMaxSize(700.),0);
      Runner.Grit12(0,Point,Velocity);
+    }
+    // R13. A slab that only brushed them can still come down on them the next moment, as it always could on AXIOM.
+    // Until now the first touch used it up, and nine of a hundred who stood under a front lived because of that.
+    if(!Rigid13::Old()){
+     if(Bruised13){--Runner.CrushContacts;if(Tail)--Runner.RunoutContacts;}
+     Bruised13=true;Struck=false;
     }
     return;
    }
@@ -281,7 +289,7 @@ void AfterSolver(AZeroRunner& G,float Step)
   if(!C||!C->IsSimulatingPhysics())continue;
   const double Range=C->Bounds.SphereRadius+128.+Step*C->GetPhysicsLinearVelocity().Size();
   if(FVector::DistSquared(P,C->Bounds.Origin)>Range*Range)continue;
-  CheckHeavyContact(G,C,F.Previous,Step,false,F.Struck);
+  CheckHeavyContact(G,C,F.Previous,Step,false,F.Struck,F.Bruised13);
   F.Previous=C->GetComponentTransform();
   if(G.Crushed)break;
  }
@@ -363,6 +371,7 @@ void AZeroRunner::RestoreCity()
  if(Paint11)Paint11->Clear();
  if(Pall11)Pall11->Clear();
  if(PC)PC->HiddenActors.Reset();
+ if(Recall13)Recall13->Holds=false;
  Layers5.Clear();
  for(auto& F:Masonry)if(F.Model.IsValid())F.Model->Destroy();
  for(auto& F:Runout)if(F.Model.IsValid())F.Model->Destroy();
@@ -374,7 +383,7 @@ void AZeroRunner::RestoreCity()
  Masonry.Reset();Fires.Reset();Ruins.Reset();AudioBodies.Reset();
  if(RuinIndex5)RuinIndex5->Batches.Reset();
  TreadBatches5.Reset();
- Masonry.Reserve(MaxFalls);AudioBodies.Reserve(MaxFalls+128);Runout.Reserve(MaxRunout);
+ Masonry.Reserve(Rigid13::Falls(*this));AudioBodies.Reserve(Rigid13::Falls(*this)+128);Runout.Reserve(MaxRunout);
  Runout.Reset();DustFronts.Reset();FlashLights.Reset();
  SettledBlocks=SettledDetails=0;
  DetachedLarge=RetainedLarge=LargeHandoffs=CrushContacts=RunoutContacts=0;
@@ -561,8 +570,8 @@ void AZeroRunner::HandOff(AActor* Piece,bool Large,const FFalling* KnownFall5)
   C->OnComponentHit.RemoveDynamic(this,&AZeroRunner::StructureContact);
  if(Large){
   ++LargeHandoffs;
-  if(KnownFall5)Tail.Struck=KnownFall5->Struck;
-  else for(const auto& F:Masonry)if(F.Model.Get()==Piece){Tail.Struck=F.Struck;break;}
+  if(KnownFall5){Tail.Struck=KnownFall5->Struck;Tail.Bruised13=KnownFall5->Bruised13;}
+  else for(const auto& F:Masonry)if(F.Model.Get()==Piece){Tail.Struck=F.Struck;Tail.Bruised13=F.Bruised13;break;}
  }
  C->SetNotifyRigidBodyCollision(false);
  C->SetSimulatePhysics(false);
@@ -603,7 +612,7 @@ bool AZeroRunner::Revive12(AActor* Piece)
  C->SetPhysicsLinearVelocity(Was.Velocity);
  C->SetPhysicsAngularVelocityInRadians(Was.Spin);
  auto& F=Masonry.AddDefaulted_GetRef();
- F.Model=Piece;F.Large=Was.Large;F.Struck=Was.Struck;F.Hit=true;
+ F.Model=Piece;F.Large=Was.Large;F.Struck=Was.Struck;F.Bruised13=Was.Bruised13;F.Hit=true;
  F.Start=C->GetComponentLocation();F.Previous=C->GetComponentTransform();
  AudioBodies.Add(C,Was.Acoustics);
  C->SetNotifyRigidBodyCollision(true);
@@ -615,9 +624,11 @@ void AZeroRunner::QueueSection(int I,float Delay)
  if(!City.IsValidIndex(I))return;
  auto& B=City[I];
  if(B.Down||B.Delay>=0)return;
+ if(Recall13&&Recall13->Spares(*this,I))return;
  B.Delay=Delay;
  B.Cause8=Acting8;
  if(Echo11)Echo11->Fell(*this,I,Acting8);
+ if(Recall13)Recall13->Fell(*this,I);
  if(!Topples10)Topples10=MakeShared<FTopples10>();
  Topples10->Queue(*this,I,Delay);
 #if UE_BUILD_DEVELOPMENT
@@ -758,6 +769,7 @@ void AZeroRunner::LimitFalls5(int32 Incoming)
 {
  // A nested collection may wake every sibling at once. Reserve the complete
  // leaf count even while most children remain clustered or asleep.
+ const int32 MaxFalls=Rigid13::Falls(*this);
  while(Masonry.Num() && Masonry.Num()+ReservedLeaves5+Incoming>MaxFalls){
   int Idx=0;double Best=-1.;
   for(int j=0;j<Masonry.Num();j++){
@@ -827,6 +839,7 @@ void AZeroRunner::Debris(FString Shape,FString Finish,FVector P,FVector Size,FRo
  C->OnComponentHit.AddDynamic(this,&AZeroRunner::StructureContact);
  if(Big&&Size.GetMin()<64.)C->SetUseCCD(true);
  C->SetLinearDamping(Big?.115f:.16f);C->SetAngularDamping(Big?1.12f:.69f);C->SetSimulatePhysics(true);
+ if(!Rigid13::Old())if(auto* Own13=C->GetBodyInstance())Own13->SetMaxDepenetrationVelocity(260.f); // Eased apart, never shot apart.
  C->SetPhysicsLinearVelocity(V);
  C->SetPhysicsAngularVelocityInDegrees(CityRand.VRand()*(Big?65.:195.));
  auto& Info=AudioBodies.Add(C);
@@ -926,10 +939,84 @@ void AZeroRunner::Debris(FString Shape,FString Finish,FVector P,FVector Size,FRo
  PeakFalls=FMath::Max(PeakFalls,Masonry.Num()+ReservedLeaves5);
 }
 int32 AZeroRunner::Courses10(int32 Index) const {return FMath::Clamp(int(City[Index].H/499.),5,9);}
+// R13. One course of the house, broken by the dice: two to five piers of unequal width, some of them cracked across,
+// and a floor that comes apart into one to four plates. Nobody is born inside a neighbour.
+void AZeroRunner::Course13(int32 Index,int32 j,int32 Courses,FRandomStream& Fracture,FRandomStream& Topology)
+{
+ const FBlockSection& B=City[Index];
+ const auto At=[&](double X,double Y,double Z){return B.P+B.R.RotateVector({X,Y,Z});};
+ const auto Any=[&](double A,double Z){return double(Fracture.FRandRange(float(A),float(Z)));};
+ const auto Shape13=[&](float Kit,float Torn){
+  const float Roll=Topology.FRand();
+  return Roll<Kit?"Cell37"+FString::FromInt(Topology.RandRange(0,8)):Roll<Torn?"Cell38"+FString::FromInt(Topology.RandRange(0,5)):"Rift"+FString::FromInt(Topology.RandRange(0,2));
+ };
+ const double Story=B.H/Courses,Z=(j+.5)*Story;
+ static constexpr int32 MostPiers[]={2,3,4,5},MostPlates[]={1,2,3,4};
+ const int32 Q=FMath::Clamp(int32(Quality),0,3);
+ // The front.
+ const int32 Piers=Fracture.RandRange(2,MostPiers[Q]);
+ TArray<double,TInlineAllocator<6>> Share;
+ double Sum=0.;
+ for(int32 K=0;K<Piers;++K){Share.Add(Any(.55,1.55));Sum+=Share.Last();}
+ double X=-451.;
+ for(int32 K=0;K<Piers;++K){
+  const double Wide=902.*Share[K]/Sum,Mid=X+Wide*.5;
+  X+=Wide;
+  const double Deep=Any(84.,206.),Tall=Story*Any(.52,.95);
+  const int32 Parts=Tall>Story*.66&&Fracture.FRand()<.38f?2:1;
+  double Low=Z-Tall*.5+(Story-Tall)*Any(-.45,.45);
+  const double Cut=Parts==2?Any(.34,.66):1.;
+  for(int32 I=0;I<Parts;++I){
+   const double Own=Tall*(I?1.-Cut:Cut);
+   const FString Shape=Shape13(.36f,.84f);
+   // The welded fracture rings of Cell38 look at the street when it lies on its edge.
+   const bool Torn=Shape.StartsWith(TEXT("Cell38"))&&Fracture.FRand()<.6f;
+   const double Side=Fracture.FRand()<.5f?-1.:1.;
+   const FRotator Slant(Any(-4.,4.),Any(-6.,6.),Any(-4.,4.));
+   const FQuat Face=B.R.Quaternion()*Slant.Quaternion()*(Torn?FQuat(FVector::ForwardVector,Side*UE_DOUBLE_PI*.5):FQuat::Identity);
+   const FVector Size=Torn?FVector(Wide*.93,Own*.93,Deep):FVector(Wide*.93,Deep,Own*.93);
+   Debris(Shape,"Kit",At(Mid+Any(-6.,6.),32.+Deep*.5,Low+Own*.5),Size,Face.Rotator(),
+     B.R.RotateVector({Mid*.32+Any(-70.,70.),-Any(60.,265.),Any(-190.,190.)}),true);
+   Low+=Own;
+  }
+ }
+ // The floor behind it.
+ struct FPlate {double X0,X1,Y0,Y1;double Area() const {return (X1-X0)*(Y1-Y0);}};
+ TArray<FPlate,TInlineAllocator<4>> Plates;
+ const double Room=Any(.72,.97);
+ Plates.Add({-440.*Room,440.*Room,262.,262.+812.*Any(.62,1.)});
+ const int32 Many=Fracture.RandRange(1,MostPlates[Q]);
+ while(Plates.Num()<Many){
+  int32 Big=0;
+  for(int32 K=1;K<Plates.Num();++K)if(Plates[K].Area()>Plates[Big].Area())Big=K;
+  FPlate One=Plates[Big],Two=One;
+  const double U=Any(.33,.67);
+  if(One.X1-One.X0>(One.Y1-One.Y0)*Any(.7,1.4))One.X1=Two.X0=FMath::Lerp(One.X0,One.X1,U);
+  else One.Y1=Two.Y0=FMath::Lerp(One.Y0,One.Y1,U);
+  Plates[Big]=One;Plates.Add(Two);
+ }
+ for(const auto& P:Plates){
+  const double Lx=P.X1-P.X0,Ly=P.Y1-P.Y0;
+  // A turned plate needs more room than a straight one.
+  const double Askew13=Any(-8.,8.),Shrink=.95-.0065*FMath::Abs(Askew13);
+  Debris(Shape13(.24f,.97f),"Kit",At((P.X0+P.X1)*.5,(P.Y0+P.Y1)*.5,Z+Any(-26.,26.)),FVector(Lx*Shrink,Ly*Shrink,Any(40.,112.)),
+    (B.R.Quaternion()*FRotator(Any(-3.,3.),Askew13,Any(-3.,3.)).Quaternion()).Rotator(),
+    B.R.RotateVector({(P.X0+P.X1)*.12+Any(-90.,90.),Any(-150.,80.),Any(-130.,110.)}),true);
+ }
+ // Torn sheets and bent steel between them.
+ if(j>=1&&Fracture.FRand()<.55f){
+  const double Side=Fracture.FRand()<.5f?-1.:1.;
+  const bool Pane=Fracture.FRand()<.4f;
+  Debris(Pane?"Flake33":"Split36",Pane?"Glass":"Rust",At(Side*Any(180.,340.),-94.,Z+Any(-70.,90.)),
+    Pane?FVector(Any(120.,205.),Any(85.,140.),2.5):FVector(Any(160.,275.),Any(40.,68.),31.),B.R+FRotator(0,0,Pane?Side*90.:0.),
+    B.R.RotateVector({Side*Any(20.,120.),-Any(170.,390.),Any(-90.,230.)}),true);
+ }
+}
 // Keep the heavy plates behind the furnished bays. Different pier widths
 // and alternating apron heights let the contents clear the falling wall.
 void AZeroRunner::Course10(int32 Index,int32 j,int32 Courses,FRandomStream& Fracture,FRandomStream& Topology)
 {
+ if(!Rigid13::Old()){Course13(Index,j,Courses,Fracture,Topology);return;}
  const FBlockSection& B=City[Index];
  auto At=[&](double X,double Y,double Z){return B.P+B.R.RotateVector({X,Y,Z});};
  auto J=[&](int A,int Z){return CityRand.RandRange(A,Z);};
@@ -1190,7 +1277,7 @@ bool AZeroRunner::AdvanceCity(float D)
   if(!A){Runout.RemoveAtSwap(i,1,EAllowShrinking::No);continue;}
   auto* C=CastChecked<UStaticMeshComponent>(A->GetRootComponent());
   if(Finale5.Holds(C))continue;
-  if(Body12&&Body12->Fell()&&!FBody12::Old()&&C->Bounds.SphereRadius>14.&&Masonry.Num()<MaxFalls+6){
+  if(Body12&&Body12->Fell()&&!FBody12::Old()&&C->Bounds.SphereRadius>14.&&Masonry.Num()<Rigid13::Falls(*this)+6){
    const FVector Soon=Tail.Velocity*FMath::Min(.09,2.5*double(D));
    const FBox Now12=C->Bounds.GetBox();
    if(Body12->Near(Now12+Now12.ShiftBy(Soon),10.)){Revive12(A);Pending=true;continue;}
@@ -1250,7 +1337,7 @@ bool AZeroRunner::AdvanceCity(float D)
   if(Measurements41.Enabled)Measurements41.Observe(C,Tail.Large,Landed?TEXT("transfer_hit"):TEXT("transfer"),
     Tail.Velocity,Tail.Spin,&Tail.Acoustics);
   if(Tail.Large){
-   CheckHeavyContact(*this,C,Before,D,true,Tail.Struck);
+   CheckHeavyContact(*this,C,Before,D,true,Tail.Struck,Tail.Bruised13);
    if(!WasCrushed&&Crushed)return true;
   }
   if(Landed){
@@ -1287,6 +1374,9 @@ bool AZeroRunner::AdvanceCity(float D)
    SettlePiece(A,Tail.Large,false,Tail.Acoustics.Mass);Runout.RemoveAtSwap(i,1,EAllowShrinking::No);
   }else if(Tail.Large)Pending=true;
  }
+ // While there is room everybody keeps the real solver until the end. What leaves it early falls through the others.
+ const float Pull13=Warden13?Warden13->Strain():0.f;
+ const float Patience13=!Rigid13::Old()&&Masonry.Num()<Rigid13::Falls(*this)*4/5?FMath::Lerp(13.f,5.4f,Pull13):FMath::Lerp(6.8f,4.6f,Pull13);
  for(int i=Masonry.Num()-1;i>=0;i--){
   auto& F=Masonry[i];F.Age+=D;
   auto* Piece5=F.Model.Get();
@@ -1295,7 +1385,7 @@ bool AZeroRunner::AdvanceCity(float D)
   if(Finale5.Holds(C)){F.Previous=C->GetComponentTransform();continue;}
   if(Measurements41.Enabled)Measurements41.Observe(C,F.Large,TEXT("solver"),C->GetPhysicsLinearVelocity(),C->GetPhysicsAngularVelocityInRadians());
   if(F.Large){
-   CheckHeavyContact(*this,C,F.Previous,D,false,F.Struck);
+   CheckHeavyContact(*this,C,F.Previous,D,false,F.Struck,F.Bruised13);
    if(!WasCrushed&&Crushed)return true;
    F.Previous=C->GetComponentTransform();
   }
@@ -1325,7 +1415,7 @@ bool AZeroRunner::AdvanceCity(float D)
     ImpactSound(*Info,FVector(P.X,P.Y,FMath::Max(0.,Bottom)),FMath::Max(Info->Speed,DownSpeed),false);
    Info->Speed=DownSpeed;
   }
-  const bool Slow=Speed<32.&&C->GetPhysicsAngularVelocityInRadians().SizeSquared()<.12;
+  const bool Slow=Speed<32.+34.*Pull13&&C->GetPhysicsAngularVelocityInRadians().SizeSquared()<.12+.5*Pull13;
   F.Still=Slow?F.Still+D:0.f;
   Drop=FMath::Max(Drop,float(F.Start.Z-P.Z));
   if(F.Large||(F.Age<3.9f&&Speed>90))Pending=true;
@@ -1362,7 +1452,8 @@ bool AZeroRunner::AdvanceCity(float D)
    }
   }
   if((F.Still>.42f||F.Age>6.8f)&&P.Z>0.&&Body12&&Body12->Holds(*C,F.Age,F.Still)){if(F.Large)Pending=true;continue;}
-  if(F.Still>.42f||F.Age>6.8f||P.Z<=0.||(F.Large&&NearGroundEdge(P)&&Bottom<325.&&Motion.Z<0.)){
+  // One that only rocks on its heap does not get as long as one that is still on its way.
+  if(F.Still>.42f||F.Age>(Speed<95.?FMath::Min(Patience13,8.f):Patience13)||P.Z<=0.||(F.Large&&NearGroundEdge(P)&&Bottom<325.&&Motion.Z<0.)){
    HandOff(Piece5,F.Large,&F);
    Masonry.RemoveAtSwap(i,1,EAllowShrinking::No);
   }

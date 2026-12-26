@@ -5,6 +5,7 @@
 #include "City37.h"
 #include "Pall11.h"
 #include "Duel8.h"
+#include "Rival8.h"
 #include "Components/DecalComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -13,6 +14,9 @@
 #include "Engine/World.h"
 #include "HAL/PlatformTime.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "PhysicsEngine/BodyInstance.h"
 
 namespace Topple10
 {
@@ -20,12 +24,12 @@ constexpr double ShopTop=510.,StoreyHigh=370.,PlanDeep=1131.,PlanHalf=476.;
 constexpr float Shock=.24f;     // The tower only shudders before it starts to go.
 constexpr float Bend=2.7f;      // How late the lean gathers pace.
 constexpr int32 AtOnce=4;
-constexpr int32 MostLaid=2600,MostActive=300;
+constexpr int32 MostLaid=3400,MostActive=460;
 constexpr uint8 Spent=255;
 const FTransform Away(FQuat::Identity,FVector(0,0,-300),FVector(.0001));
 // The finishes that carry a joint pattern along the wall. A slice of one of them shifts it.
 const TCHAR* const Sliced[]={TEXT("Cast32"),TEXT("Panel32"),TEXT("Frame32"),TEXT("Rust"),TEXT("Trim"),TEXT("Pier"),TEXT("Blue")};
-const int32 Quota[]={7,14,24,32};
+const int32 Quota[]={7,14,24,32},Quota13[]={9,20,34,46};
 
 UInstancedStaticMeshComponent* NewBatch(AActor* Owner,USceneComponent* Under)
 {
@@ -181,9 +185,28 @@ void FScatter10::Tick(AZeroRunner& G,float D)
  constexpr double Sheet=2.6; // Thinner than this it may lie under a body.
  // In slow motion a part must not take half a second of the picture to get out of a person.
  const double Quick=FMath::Max(double(D),.5*FMath::Min(double(FApp::GetDeltaTime()),1./30.));
+ // R13. A body lies asleep until something hits it or what it lay on goes. Then it is a moving piece again.
+ for(int32 I=Rested.Num()-1;I>=0;--I){
+  auto& B=Rested[I];
+  if(!B.Rigid||B.Firm||B.Out||!B.Rigid->IsInstanceAwake())continue;
+  const FVector V=B.Rigid->GetUnrealWorldVelocity(),W=B.Rigid->GetUnrealWorldAngularVelocityInRadians();
+  if(V.SizeSquared()<144.&&W.SizeSquared()<.06){
+   if((B.Quiet+=D)>.6f){Rigid13::Firm(*B.Rigid,true);B.Firm=true;}
+   continue;
+  }
+  if(G.Versus8&&G.Tape10)G.Tape10->Rise(B);
+  B.Quiet=0.f;B.Age=FMath::Min(B.Age,8.f);
+  Active.Add(MoveTemp(B));
+  Rested.RemoveAtSwap(I,1,EAllowShrinking::No);
+ }
+ const float Pull=G.Warden13?G.Warden13->Strain():0.f;
+ int32 Room13=int32(Rigid13::Loose(G)*(1.f-.5f*Pull))-Solid13,Births=16+9*FMath::Clamp(int32(G.Quality),0,3); // Not all of a storey in one frame.
+ // The oldest ones at rest give up their bodies first. They stay where they are.
+ if(Room13<24)for(int32 I=0,Given=0;I<Rested.Num()&&Given<16;++I)if(Rested[I].Rigid){Rested[I].Rigid.Reset();--Solid13;++Room13;++Given;}
+ PeakSolid13=FMath::Max(PeakSolid13,Solid13);
  if(Flesh&&Flesh->Fell())for(int32 I=Rested.Num()-1;I>=0;--I){
   auto& B=Rested[I];
-  if(B.Out||B.Half.GetMin()<Sheet||!Flesh->Near(FBox::BuildAABB(B.P,FVector(B.Half.Size())),0.))continue;
+  if(B.Rigid||B.Out||B.Half.GetMin()<Sheet||!Flesh->Near(FBox::BuildAABB(B.P,FVector(B.Half.Size())),0.))continue;
   B.Way=FVector::ZeroVector;
   if(Flesh->Slide(B.P,B.Q,B.Half,B.Way)<=1.2)continue;
   if(G.Versus8&&G.Tape10)G.Tape10->Rise(B);
@@ -198,7 +221,34 @@ void FScatter10::Tick(AZeroRunner& G,float D)
    return FMath::Abs(Q.GetAxisX().Z)*B.Half.X+FMath::Abs(Q.GetAxisY().Z)*B.Half.Y+FMath::Abs(Q.GetAxisZ().Z)*B.Half.Z;
   };
   bool Rest=false;
-  if(B.Moved)Rest=true;
+  if(!B.Rigid&&Births>0&&Room13>0&&!B.Moved&&B.Tall<=0.&&B.Lie<0.f&&B.Age<.5f&&B.Half.GetMax()>=13.){
+   // Thinner than three centimetres it would slip through the street between two steps.
+   const FVector Hull=(B.Half*.93).ComponentMax(FVector(3.));
+   B.Rigid=Rigid13::Make(G,B.P,B.Q,Hull,FMath::Clamp(.0092*Hull.X*Hull.Y*Hull.Z,3.,1500.),true);
+   --Births;
+   if(B.Rigid){Rigid13::Push(*B.Rigid,B.V.GetClampedToMaxSize(2600.),B.Spin.GetClampedToMaxSize(14.));--Room13;++Solid13;}
+  }
+  if(B.Rigid){
+   const FTransform Now=Rigid13::Where(*B.Rigid);
+   B.P=Now.GetLocation();B.Q=Now.GetRotation();
+   B.V=B.Rigid->GetUnrealWorldVelocity();B.Spin=B.Rigid->GetUnrealWorldAngularVelocityInRadians();
+   if(B.P.ContainsNaN()||B.P.Z<-120.){B.Rigid.Reset();--Solid13;Drop(B);Active.RemoveAtSwap(I,1,EAllowShrinking::No);continue;}
+   // Somebody on their feet has no body for the solver. The piece bounces off them as before.
+   if(Flesh&&!Flesh->Fell()&&Flesh->Near(FBox::BuildAABB(B.P,FVector(B.Half.Size())),0.,false)){
+    const double In=Flesh->Shed(B.P,B.Q,B.Half,B.V,B.Way);
+    if(In>.3){
+     B.P+=B.Way*FMath::Min(In+.1,14.);
+     if(const double Into=B.V.Dot(B.Way);Into<0.)B.V=(B.V-B.Way*(1.2*Into))*.9;
+     Rigid13::Carry(*B.Rigid,FTransform(B.Q,B.P));
+     Rigid13::Push(*B.Rigid,B.V,B.Spin*.7);
+     ++Flesh->Bounced;
+    }
+   }
+   const bool Slow=B.V.SizeSquared()<FMath::Square(17.+48.*Pull)&&B.Spin.SizeSquared()<.09+.8*Pull;
+   B.Quiet=Slow?B.Quiet+D:0.f;
+   Rest=B.Quiet>FMath::Lerp(.40f,.12f,Pull)||(B.Age>1.f&&!B.Rigid->IsInstanceAwake())||B.Age>FMath::Lerp(14.f,6.f,Pull);
+   if(Rest){Rigid13::Firm(*B.Rigid,true);B.Firm=true;B.Quiet=0.f;}
+  }else if(B.Moved)Rest=true;
   else if(B.Tall>0.){
    // A rod on its foot: slow at first, then all at once. It bounces a little and stays.
    const double Leant=B.Tilt;
@@ -321,17 +371,27 @@ void FScatter10::Tick(AZeroRunner& G,float D)
   }
  }
 }
+void FScatter10::Wake(const FBox& Where)
+{
+ for(auto& B:Rested)if(B.Rigid&&Where.IsInsideOrOn(B.P)){Rigid13::Firm(*B.Rigid,false);B.Firm=false;B.Quiet=0.f;}
+}
+void FScatter10::Let()
+{
+ for(auto* List:{&Active,&Rested})for(auto& B:*List)B.Rigid.Reset();
+ Solid13=0;
+}
 void FScatter10::Drop(FBody& B)
 {
  if(B.Out)return;
  B.Out=true;
+ if(B.Rigid){B.Rigid.Reset();--Solid13;}
  for(const auto& Part:B.Parts)if(Pools.IsValidIndex(Part.Pool))if(auto* C=Pools[Part.Pool].Comp.Get())
   C->UpdateInstanceTransform(Part.Slot,FTransform(FQuat::Identity,B.P-FVector(0,0,300),FVector(.0001)),true,false,true);
 }
 void FScatter10::Clear()
 {
  if(auto* A=Home.Get())A->Destroy();
- Home.Reset();Pools.Reset();Models.Reset();Active.Reset();Rested.Reset();Laid=0;
+ Home.Reset();Pools.Reset();Models.Reset();Active.Reset();Rested.Reset();Laid=0;Solid13=0;
 }
 
 // ---------------------------------------------------------------- one building
@@ -345,6 +405,33 @@ void FTopple10::Extent(double& Stump,double& Base,double& Top) const
   else{Base=FMath::Min(Base,Low);Top=FMath::Max(Top,High);}
  }
 }
+bool FTopple10::Storey13(const AZeroRunner& G,int32 Storey,FVector& P,FQuat& Q,FVector& Half) const
+{
+ using namespace Topple10;
+ if(Storey<0||Storey>Floors||(Gone&(1u<<Storey)))return false;
+ const auto& B=G.City[Section];
+ const double Low=Storey?ShopTop+StoreyHigh*(Storey-1):0.,High=ShopTop+StoreyHigh*Storey;
+ const FTransform& Now=Move[PartOf(Storey)];
+ P=Now.TransformPosition(B.P+B.R.RotateVector(FVector(0.,PlanDeep*.5,(Low+High)*.5)));
+ Q=(Now.GetRotation()*B.R.Quaternion()).GetNormalized();
+ Half=FVector(PlanHalf*.93,PlanDeep*.5*.93,(High-Low)*.5*.95);
+ return true;
+}
+bool FTopple10::Over13(const AZeroRunner& G,const FVector& Head,FVector& Speed) const
+{
+ if(!Built||Fallen<.1f)return false;
+ const FVector About=Pivot+Way*Slid-FVector(0.,0.,Sunk);
+ for(int32 S=Hinge;S<=Floors;++S){
+  FVector P,Half;FQuat Q;
+  if(!Storey13(G,S,P,Q,Half))continue;
+  const FVector L=Q.UnrotateVector(Head-P).GetAbs();
+  if(L.X>Half.X-8.||L.Y>Half.Y-8.||L.Z>Half.Z)continue;
+  Speed=Way*Slide-FVector(0.,0.,Sinking)+(((FVector::UpVector^Way)*Rate+FVector::UpVector*YawRate)^(Head-About));
+  // The same limit as for a slab.
+  if(Speed.Size()>540.||Speed.Z<-190.)return true;
+ }
+ return false;
+}
 int32 FTopple10::StoreyAt(double Z) const
 {
  return Z<Topple10::ShopTop?0:FMath::Min(1+FMath::FloorToInt32((Z-Topple10::ShopTop)/Topple10::StoreyHigh),Floors+1);
@@ -357,7 +444,6 @@ void FTopple10::Plan(AZeroRunner& G)
  const FVector L=B.R.UnrotateVector(Point-B.P),N=B.R.UnrotateVector(Normal);
  const int32 Line=FMath::Clamp(FMath::RoundToInt32((L.Z-ShopTop)/StoreyHigh),0,FMath::Max(1,Floors/2));
  Hinge=1+Line;
- const double HingeZ=ShopTop+StoreyHigh*Line;
  // It goes over the side that was knocked out. A neighbour in the row holds it upright.
  bool Held[2]={false,false};
  for(const auto& O:G.City)if(O.Type==EBlockType::Tower&&!O.Down&&&O!=&B){
@@ -373,11 +459,62 @@ void FTopple10::Plan(AZeroRunner& G)
  To.X+=Corner.X*.35;
  if(Held[To.X>0?1:0])To.X=FMath::Clamp(To.X,-.07,.07);
  To=To.GetSafeNormal2D();
- Rear=To.Y>0.;Over10=To.X;
+ Rear=To.Y>0.;
+ if(!Rigid13::Old()){
+  // The dice know the house, the street and the very spot, so the same house can go another way next time.
+  FRandomStream Own(int32(HashCombineFast(HashCombineFast(GetTypeHash(G.Seed),GetTypeHash(Section*131+7)),GetTypeHash(FIntVector(Point/90.)))));
+  const double High=FMath::Clamp((L.Z-ShopTop)/FMath::Max(1.,B.H-ShopTop),0.,1.);
+  const bool Free=!Held[0]||!Held[1];
+  float Odds[]={1.f,FMath::Abs(L.X)<210.?1.5f:.7f,High<.2?2.2f:.45f,Flank?2.2f:Free?1.f:.25f,High>.3&&Floors>=4?1.5f:.3f,.9f};
+  auto& Topples=*G.Topples10;
+  Odds[int32(Topples.Last13)]*=.12f;
+  float Sum=0.f;
+  for(float X:Odds)Sum+=X;
+  float At=Own.FRand()*Sum;
+  int32 Kind=0;
+  while(Kind<5&&At>=Odds[Kind])At-=Odds[Kind++];
+#if !UE_BUILD_SHIPPING
+  FParse::Value(FCommandLine::Get(),TEXT("ZeroManner13="),Kind);
+  Kind=FMath::Clamp(Kind,0,5);
+#endif
+  const auto Any=[&](double A,double Z){return double(Own.FRandRange(float(A),float(Z)));};
+  const double Hand=Held[0]!=Held[1]?(Held[0]?1.:-1.):(Own.FRand()<.5f?-1.:1.);
+  Manner=FManner13();
+  Manner.Kind=EManner(Kind);
+  Manner.Lean=Any(.75,1.15);Manner.Turn=Hand*Any(0.,.07);Manner.PaceUp=float(Any(.8,1.3));Manner.PaceDown=float(Any(.16,.27));Manner.HoldDown=float(Any(.1,.4));
+  switch(Manner.Kind){
+   case EManner::Pancake: // Straight down through itself, storey on storey.
+    Manner.Lean=Any(.12,.30);Manner.Tip=.12;Manner.Sink=Any(760.,930.);Manner.SinkMost=1500.;Manner.Slide=Any(0.,50.);Manner.SlideMost=60.;
+    Manner.HoldUp=float(Any(.16,.34));Manner.PaceUp=float(Any(.9,1.25));Manner.HoldDown=0.f;Manner.PaceDown=float(Any(.11,.16));Manner.Turn*=.6;
+    break;
+   case EManner::Tree: // The shop gives way and the whole house goes over in one piece, roof first to the ground.
+    Hinge=1;Manner.TopFirst=true;
+    Manner.Lean=Any(.9,1.2);Manner.Tip=Any(1.5,1.9);Manner.Reach=1500.;Manner.Sink=Any(170.,260.);Manner.SinkMost=420.;Manner.Slide=Any(60.,150.);
+    Manner.HoldUp=float(Any(.75,1.1));Manner.PaceUp=float(Any(.6,.85));Manner.HoldDown=float(Any(.02,.12));
+    break;
+   case EManner::Twist: // It turns on its own axis as it goes.
+    Manner.Turn=Hand*Any(.24,.46);Manner.Lean=Any(.8,1.1);To.X=FMath::Clamp(To.X+Hand*.34,-.72,.72);Manner.HoldUp=float(Any(.2,.45));Manner.PaceUp=float(Any(.9,1.2));
+    break;
+   case EManner::Slip: // The upper part slides off, the stump stands a moment longer.
+    Hinge=1+FMath::Clamp(FMath::RoundToInt32(High*Floors),2,FMath::Max(2,Floors-1));
+    Manner.Lean=Any(.45,.8);Manner.Tip=Any(.6,.9);Manner.Slide=Any(420.,560.);Manner.SlideMost=Any(360.,470.);Manner.Sink=Any(260.,380.);
+    Manner.HoldUp=float(Any(.45,.75));Manner.HoldDown=float(Any(.95,1.5));Manner.PaceDown=float(Any(.13,.2));
+    break;
+   case EManner::Crown: // It crumbles from the roof down.
+    Manner.TopFirst=true;Manner.Lean=Any(.35,.65);Manner.Tip=Any(.3,.6);Manner.Sink=Any(150.,280.);Manner.SinkMost=520.;
+    Manner.HoldUp=.03f;Manner.PaceUp=float(Any(.8,1.1));Manner.HoldDown=float(Any(.7,1.1));
+    break;
+   default:break;
+  }
+  if(Held[To.X>0?1:0])To.X=FMath::Clamp(To.X,-.07,.07);
+  To=To.GetSafeNormal2D();
+ }
+ Over10=To.X;
  Way=B.R.RotateVector(To);
+ const double HingeZ=ShopTop+StoreyHigh*(Hinge-1);
  Pivot=B.P+B.R.RotateVector(FVector(To.X*PlanHalf*.62,PlanDeep*.5-3.+To.Y*PlanDeep*.5*.62,HingeZ));
  const double Tall=FMath::Max(300.,B.H-HingeZ);
- Most=FMath::Clamp(560./Tall,FMath::DegreesToRadians(7.),FMath::DegreesToRadians(12.));
+ Most=FMath::Clamp(560./Tall,FMath::DegreesToRadians(7.),FMath::DegreesToRadians(12.))*Manner.Lean;
  if(!Frame.IsValid()){
   auto* A=G.GetWorld()->SpawnActor<AActor>();
   auto Mount=[&](USceneComponent* Under){
@@ -667,7 +804,7 @@ FToss10 FTopple10::Toss() const
 {
  FToss10 T;
  T.Move=Move[1];T.Pivot=Pivot+Way*Slid-FVector(0,0,Sunk);
- T.Spin=(FVector::UpVector^Way)*Rate;T.Drift=Way*Slide;T.Sink=Sinking;
+ T.Spin=(FVector::UpVector^Way)*Rate+FVector::UpVector*YawRate;T.Drift=Way*Slide;T.Sink=Sinking;
  return T;
 }
 // What belongs to a sign: board, frame, letters and tubes. Found while the tower still leans, one sign a frame.
@@ -741,8 +878,19 @@ void FTopple10::Pose(AZeroRunner& G)
  const FQuat Turn=Quake*FQuat(Axis,Angle);
  const FVector Shift=Way*Slid-FVector(0,0,Sunk);
  Move[1]=FTransform(Turn,Pivot+Shift-Turn.RotateVector(Pivot));
+ if(Yaw!=0.){
+  // About its own middle, before it leans.
+  const auto& Own=G.City[Section];
+  const FVector Mid=Own.P+Own.R.RotateVector(FVector(0.,Topple10::PlanDeep*.5,0.));
+  const FQuat Spin(FVector::UpVector,Yaw);
+  Move[1]=FTransform(Spin,Mid-Spin.RotateVector(Mid))*Move[1];
+ }
  Move[0]=FTransform(FQuat::Identity,Way*(.75*Now*FMath::Sin(T*53.))+Axis*(.5*Now*FMath::Sin(T*71.)));
  for(int32 I=0;I<2;++I)if(auto* C=Root[I].Get())C->SetWorldTransform(Move[I]);
+ for(auto& Core:Cores)if(Core.Value&&PartOf(Core.Key)==1){
+  FVector P,Half;FQuat Q;
+  if(Storey13(G,Core.Key,P,Q,Half))Rigid13::Carry(*Core.Value,FTransform(Q,P));
+ }
  for(auto& R:Riders)if(PartOf(R.Storey)==1&&!(Gone&(1u<<R.Storey)))if(auto* C=R.Comp.Get())C->SetWorldTransform(R.Rest*Move[1]);
  // The wires over the avenue hang on its cornice. Too far, and they part.
  if(G.Life37)for(auto& Line:G.Life37->Lines)for(int32 S=0;S<2;++S)if(Line.Anchor[S]==Section&&Line.Age<0.f){
@@ -831,6 +979,7 @@ void FTopple10::Release(AZeroRunner& G,int32 Storey)
 {
  using namespace Topple10;
  if(Storey<0||Storey>30||(Gone&(1u<<Storey)))return;
+ Cores.Remove(Storey);
  const auto& B=G.City[Section];
  const int32 Side=PartOf(Storey);
  const double Z=Storey==0?ShopTop*.5:ShopTop+StoreyHigh*(Storey-.5);
@@ -882,7 +1031,7 @@ void FTopple10::Release(AZeroRunner& G,int32 Storey)
  Lap(8);
  Picks.Sort([](const FPick& X,const FPick& Y){return X.Rank>Y.Rank;});
  auto& All=*G.Topples10;
- if(FVector::DistSquared(At(0,0,Z),G.Eye)<FMath::Square(6000.))for(int32 J=0;J<FMath::Min(Picks.Num(),Quota[FMath::Clamp(G.Quality,0,3)]);++J){
+ if(FVector::DistSquared(At(0,0,Z),G.Eye)<FMath::Square(6000.))for(int32 J=0;J<FMath::Min(Picks.Num(),(Rigid13::Old()?Quota:Quota13)[FMath::Clamp(G.Quality,0,3)]);++J){
   const auto& Pick=Picks[J];
   auto* From=Clones[Pick.Clone].Source.Get();
   if(!From||!From->GetStaticMesh())continue;
@@ -896,8 +1045,8 @@ void FTopple10::Release(AZeroRunner& G,int32 Storey)
  }
  // The wall itself cracks into plates that still carry its finish, with bent steel between them.
  if(Storey>0&&FVector::DistSquared(At(0,0,Z),G.Eye)<FMath::Square(5200.)){
-  static constexpr int32 Plates10[]={2,4,6,8};
-  const int32 Many=Plates10[FMath::Clamp(G.Quality,0,3)];
+  static constexpr int32 Plates10[]={2,4,6,8},Plates13[]={3,6,10,14};
+  const int32 Many=(Rigid13::Old()?Plates10:Plates13)[FMath::Clamp(G.Quality,0,3)];
   const FString Wall=B.ElevationStyle%2?TEXT("Panel32"):TEXT("Cast32");
   for(int32 J=0;J<Many+2;++J){
    const bool Bar=J>=Many,Flank=!Bar&&J%4==3;
@@ -908,6 +1057,16 @@ void FTopple10::Release(AZeroRunner& G,int32 Storey)
    if(Bar)R=(FQuat(B.R)*FRotator(Roll(-50,50),Roll(-40,40),Roll(-30,30)).Quaternion()).Rotator();
    if(Side)Loose.Apply(P,R,V);
    const FVector Size=Bar?(J%2?FVector(Roll(170,320),Roll(12,20),Roll(12,20)):FVector(Roll(90,170),Roll(60,110),Roll(10,26))):FVector(Roll(95,215),Roll(15,30),Roll(80,175));
+   if(!Bar&&!Rigid13::Old()){
+    // R13. Many small ones, a few big ones, none like the other.
+    const double Small=FMath::Pow(double(Dice.FRand()),1.7);
+    const FVector Own(FMath::Lerp(38.,235.,Small),Roll(9.,34.),FMath::Lerp(30.,190.,FMath::Clamp(Small+Roll(-.25,.25),0.,1.)));
+    static const TCHAR* const Kin[]={TEXT("Cell37"),TEXT("Cell38"),TEXT("Rift")};
+    static constexpr int32 Most13[]={8,5,2};
+    const int32 Which=Dice.FRand()<.45f?0:Dice.FRand()<.8f?1:2;
+    All.Scatter.Lump(G,Kin[Which]+FString::FromInt(Dice.RandRange(0,Most13[Which])),Wall,P,(R+FRotator(Roll(-12,12),Roll(-9,9),Roll(-180,180))).Quaternion(),Own,V,Dice.VRand()*Roll(.4,4.2));
+    continue;
+   }
    if(Bar&&J%2==0){
     // R12. A sheet of the cladding, in its own proportions.
     All.Scatter.Lump(G,TEXT("Torn12_")+FString::FromInt((Storey+Section)%3),Storey%2?TEXT("Rust"):TEXT("GC5_Metal_Surface"),P,R.Quaternion(),
@@ -1015,6 +1174,7 @@ void FTopple10::Finish(AZeroRunner& G)
  Snap11(G);
  for(auto& R:Riders)if(auto* C=R.Comp.Get())if(PartOf(R.Storey)==1)C->SetWorldTransform(R.Rest);
  if(auto* Site=Flame.Get())Site->Destroy();
+ Cores.Reset();
  if(auto* A=Frame.Get())if(Fallen<0.f||!G.Versus8||!G.Tape10||!G.Tape10->Keep(Section,A,Root[0].Get(),Root[1].Get()))A->Destroy();
  Riders.Reset();Clones.Reset();Panes.Reset();Cracks.Reset();
 }
@@ -1087,7 +1247,13 @@ bool FTopples10::Break(AZeroRunner& G,int32 Section,int32 Group)
  if(!T||T->Fallen>=0.f)return false;
  if(!T->Built)T->Build(G,MAX_int32);
  T->Fallen=0.f;T->Group=Group;
- T->WaitUp=.07f;T->WaitDown=.2f;
+ T->WaitUp=T->Manner.HoldUp;T->WaitDown=T->Manner.HoldDown;
+ Last13=T->Manner.Kind;++Manners13[int32(T->Manner.Kind)];
+ if(!Rigid13::Old())for(int32 S=0;S<=T->Floors;++S){
+  FVector P,Half;FQuat Q;
+  if(T->Storey13(G,S,P,Q,Half))T->Cores.Add(S,Rigid13::Make(G,P,Q,Half,0.,false));
+ }
+ UE_LOG(LogTemp,Display,TEXT("Manner13 section %d kind %d hinge %d of %d lean %.2f turn %.2f hold %.2f %.2f"),Section,int32(T->Manner.Kind),T->Hinge,T->Floors,T->Manner.Lean,T->Manner.Turn,T->Manner.HoldUp,T->Manner.HoldDown);
  // Everything that has not let go yet stays in sight. Shop furniture has just been thrown out.
  for(auto& R:T->Riders)if(auto* C=R.Comp.Get())C->SetVisibility(true);
  for(auto& C:T->Clones)if(C.Source.IsValid()&&C.Source->ComponentHasTag("Furniture"))
@@ -1124,6 +1290,7 @@ bool FTopples10::Tick(AZeroRunner& G,float D)
    T.Angle=T.Most*(.80*Curve+.20*Steps*S);
    if(!Froze)T.Rate=FMath::Max(0.,(T.Angle-Was)/D);
    T.Sunk=9.*Curve;
+   T.Yaw=T.Manner.Turn*.10*Curve;
    // The recorded collapse begins with a groan. Its crash meets the break.
    static constexpr float Early[]={0.f,1.f,.5f,.5f};
    const bool Far=FVector::DistSquared(B.P,G.Eye)>FMath::Square(4000.);
@@ -1138,23 +1305,26 @@ bool FTopples10::Tick(AZeroRunner& G,float D)
   }else{
    T.Fallen+=D;
    const double Tall=FMath::Max(300.,B.H-ShopTop-StoreyHigh*(T.Hinge-1));
-   T.Rate=FMath::Min(T.Rate+(.30+1.05*T.Fallen)*D,FMath::Clamp(900./Tall,.30,.62));
+   const auto& How=T.Manner;
+   T.Rate=FMath::Min(T.Rate+(.30+1.05*T.Fallen)*How.Tip*D,FMath::Clamp(900./Tall,.30,.62)*FMath::Min(1.35,How.Tip+.12));
    // The top lands in its own street, not in the house across it.
-   const double Limit=FMath::Asin(FMath::Clamp(1350./Tall,.2,.72));
+   const double Limit=FMath::Asin(FMath::Clamp(How.Reach/Tall,.2,.72));
    T.Rate*=FMath::Clamp((Limit-T.Angle)/(.35*Limit),0.,1.);
    T.Angle+=T.Rate*D;
-   T.Sinking=FMath::Min(T.Sinking+540.*D,900.);T.Sunk+=T.Sinking*D;
-   T.Slide=FMath::Min(T.Slide+190.*D,210.);T.Slid+=T.Slide*D;
+   T.Sinking=FMath::Min(T.Sinking+How.Sink*D,How.SinkMost);T.Sunk+=T.Sinking*D;
+   T.Slide=FMath::Min(T.Slide+How.Slide*D,How.SlideMost);T.Slid+=T.Slide*D;
+   const double Was=T.Yaw;
+   T.Yaw=How.Turn*(.10+.90*Ease(0.,1.9,T.Fallen));T.YawRate=(T.Yaw-Was)/D;
   }
   Timed(4,[&]{T.Pose(G);});
   if(T.Fallen>=0.f){
    const int32 Upper=T.Floors+2-T.Hinge;
-   const float Pace=FMath::Clamp(2.1f/Upper,.14f,.26f);
+   const float Pace=FMath::Clamp(2.1f/Upper,.14f,.26f)*T.Manner.PaceUp;
    T.WaitUp-=D;T.WaitDown-=D;
    // Its signs let go just before a storey does, one a frame.
    if(T.Due<0&&T.WaitUp>D&&T.WaitDown>D)for(int32 K=0;K<T.Signs.Num();++K){
     const auto* Kit=T.Kits.Find(T.Signs[K]);
-    if(!Kit||(Kit->Storey!=T.NextUp&&Kit->Storey!=T.NextDown))continue;
+    if(!Kit||(Kit->Storey!=T.Above13()&&Kit->Storey!=T.NextDown))continue;
     const FVector Out=B.R.RotateVector(FVector(T.Dice.FRandRange(-60.f,60.f),(T.Rear?1.:-1.)*T.Dice.FRandRange(40.f,190.f),T.Dice.FRandRange(-40.f,60.f)));
     Timed(5,[&]{T.ThrowSign(G,T.Signs[K],Out);});
     T.Signs.RemoveAtSwap(K);break;
@@ -1162,16 +1332,39 @@ bool FTopples10::Tick(AZeroRunner& G,float D)
    // The solver and its tail have a fixed size. A crowded street waits a moment.
    const bool Space=G.Runout.Num()<200||T.Fallen>3.f;
    if(T.Due>=0){const int32 Storey=T.Due;T.Due=-1;Timed(3,[&]{T.Crumble(G,Storey);});}
-   else if(Space&&T.WaitUp<=0.f&&T.NextUp<=T.Floors+1){T.Due=T.NextUp++;Timed(2,[&]{T.Release(G,T.Due);});T.WaitUp+=Pace;}
-   else if(Space&&T.WaitDown<=0.f&&T.NextDown>=0){T.Due=T.NextDown--;Timed(2,[&]{T.Release(G,T.Due);});T.WaitDown+=.21f;}
+   else if(Space&&T.WaitUp<=0.f&&T.NextUp<=T.Floors+1){T.Due=T.Above13();++T.NextUp;Timed(2,[&]{T.Release(G,T.Due);});T.WaitUp+=Pace;}
+   else if(Space&&T.WaitDown<=0.f&&T.NextDown>=0){T.Due=T.NextDown--;Timed(2,[&]{T.Release(G,T.Due);});T.WaitDown+=T.Manner.PaceDown;}
    if(auto* C=T.Crush.Get();C&&T.Fallen>.05f&&C->IsVisible()){
     C->SetVisibility(false,true);T.Snap11(G);
    }
    if(T.NextUp>T.Floors+1&&T.NextDown<0&&T.Due<0){T.Finish(G);Live.RemoveAt(I);}
   }
  }
+#if !UE_BUILD_SHIPPING
+ static const bool Probe13=FParse::Param(FCommandLine::Get(),TEXT("ZeroOverlap13"));
+ if(Probe13&&GFrameCounter%6==0&&(Live.Num()||Scatter.Active.Num()||G.Masonry.Num()))Rigid13::Measure(G,Overlap13);
+#endif
+ Meet13(G);
  WorstMs=FMath::Max(WorstMs,(FPlatformTime::Seconds()-Begin)*1000.);
  return Live.Num()>0;
+}
+// R13. A house that goes over in one piece used to close over people like a box without a bottom, and they lived.
+void FTopples10::Meet13(AZeroRunner& G)
+{
+ if(Rigid13::Old()||G.Screen!=EScreen::Run)return;
+ for(const auto& One:Live)for(int32 Who=0;Who<2;++Who){
+  if(Who?!G.Versus8||!G.Rival8||!G.Rival8->Alive()||!G.Duel8||G.Duel8->Stage!=EStage8::Fight:bool(G.Crushed))continue;
+  const FVector Head=(Who?G.Rival8->Centre():G.GetActorLocation())+FVector(0.,0.,55.);
+  FVector Speed;
+  if(!One->Over13(G,Head,Speed))continue;
+  if(Who){G.Rival8->Bury(nullptr,Head,Speed);G.RivalBuried8();}
+  else G.Crush(Head,Speed,Speed.GetSafeNormal(),nullptr);
+  if(Who?G.Rival8->Alive():!G.Crushed)continue; // A test that spares them.
+  // What has not let go yet must not push the body about from the inside.
+  for(int32 S=One->Hinge;S<=One->Floors;++S)One->Cores.Remove(S);
+  UE_LOG(LogTemp,Display,TEXT("Meet13 the house of section %d came down on side %d at %.0f cm/s"),One->Section,Who,Speed.Size());
+  return; // The round is decided, and the list may be gone.
+ }
 }
 void FTopples10::Clear(AZeroRunner& G)
 {

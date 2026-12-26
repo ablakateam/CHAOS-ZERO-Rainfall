@@ -88,7 +88,7 @@ if(Local45==10||Local45==31){
  const double Begin45=FPlatformTime::Seconds();
  const bool Accepted45=Best45>0.&&Rebreaks==int(Repeat45)&&Strike(Contact45,Incoming45,Slot45);
  const double Cost45=(FPlatformTime::Seconds()-Begin45)*1000.;
- const bool Ok45=Accepted45&&Rebreaks==int(Repeat45)+1&&!Crushed&&PeakFalls<=104;
+ const bool Ok45=Accepted45&&Rebreaks==int(Repeat45)+1&&!Crushed&&PeakFalls<=Rigid13::Falls(*this);
  Check(Ok45,FString::Printf(TEXT("Fracture45 frame %d %s slot %d hit %d on %s %s"),N,
        Material45[Group45],Slot45,1+int(Repeat45),State45,*Shape45));
  FString Line45;
@@ -101,5 +101,5 @@ if(Local45==10||Local45==31){
      FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,&IFileManager::Get(),FILEWRITE_Append))
   Check(false,TEXT("Write fracture-review45.csv"));
 }
-if(Local45==59)Check(!Crushed&&Screen==EScreen::Run&&Rebreaks==2&&PeakFalls<=104,
+if(Local45==59)Check(!Crushed&&Screen==EScreen::Run&&Rebreaks==2&&PeakFalls<=Rigid13::Falls(*this),
   FString::Printf(TEXT("Fracture45 window %d completed both hits within budget"),Window45));

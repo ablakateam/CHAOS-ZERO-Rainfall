@@ -38,7 +38,7 @@ bool AZeroRunner::CaptureRainHUD() const
  // R11. These films show the street with everything the player has before the eyes, paint on the glass included.
  static const bool Plain12=FParse::Param(FCommandLine::Get(),TEXT("ZeroPlain12")); // The bare picture, for the films of the help.
  if(Plain12)return false;
- for(const TCHAR* Name:{TEXT("Kill10"),TEXT("Death10"),TEXT("Burial8"),TEXT("Duel8"),TEXT("Echo11"),TEXT("Fate11"),TEXT("Menu11"),TEXT("Help12")})if(Reel42==Name)return true;
+ for(const TCHAR* Name:{TEXT("Kill10"),TEXT("Death10"),TEXT("Burial8"),TEXT("Duel8"),TEXT("Echo11"),TEXT("Fate11"),TEXT("Menu11"),TEXT("Help12"),TEXT("Settings13"),TEXT("Recall13")})if(Reel42==Name)return true;
 #endif
  return ShowRainHUD()&&(Reel42=="Hud"||Reel42=="HudFirst"||FParse::Param(FCommandLine::Get(),TEXT("ZeroHudProof")));
 }
@@ -379,7 +379,7 @@ void RainInk::FBrush::Settings(const AZeroRunner& Game)
  if(Game.Row==7&&!Game.DisplayNotice.IsEmpty())Label(Left,930,Game.DisplayNotice,18,Sodium,false,TEXT("Metro"),Right-Left-12);
  else Label(Left,930,Notes5[FMath::Clamp(int(Game.Row),0,BackRow)],19,Paper);
  Rect(Left,951,Right-Left,1,Hairline);
- Label(Left,973,Game.Row==7?"LEFT / RIGHT   CHOOSE     ENTER   PREVIEW     ESC   BACK":
+ Label(Left,973,Game.Row==7?"LEFT / RIGHT   CHOOSE     IT APPLIES BY ITSELF     ESC   BACK":
    "W / S   SELECT     LEFT / RIGHT   ADJUST     ESC   BACK",20,Muted);
 
  // The preview shares the exact gameplay geometry and scaling.

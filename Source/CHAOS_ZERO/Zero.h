@@ -9,6 +9,7 @@
 #include "Finale5.h"
 #include "Zero.generated.h"
 
+namespace Rigid13 { struct FWarden; }
 class UGeometryCollectionComponent;
 class USplineMeshComponent;
 class UAudioComponent;
@@ -121,7 +122,7 @@ struct FRunout
  FVector Velocity,Spin;
  FSurfaceHit Acoustics;
  float Age=0;
- bool Large=false,Struck=false;
+ bool Large=false,Struck=false,Bruised13=false; // Bruised13: it has touched somebody and has not killed them.
  uint8 Glances9=0; // Corners it already tipped over.
  FVector LocalCenter38=FVector::ZeroVector;
  FBox LocalSupport5=FBox(ForceInit);
@@ -139,7 +140,7 @@ struct FFalling
  TWeakObjectPtr<AActor> Model;
  FVector Start;
  float Age=0;
- bool Hit=false,Large=false,Struck=false;
+ bool Hit=false,Large=false,Struck=false,Bruised13=false;
  FTransform Previous=FTransform::Identity;
  float Still=0;
 };
@@ -295,6 +296,7 @@ public:
  void Support9(float Dt);
  bool Release9(UInstancedStaticMeshComponent* Batch,int32 Item,const FVector& V);
  FString Hanging9(int32& Count) const;
+ void Course13(int32 Index,int32 j,int32 Courses,FRandomStream& Fracture,FRandomStream& Topology);
  int32 Rounds13() const; // How often the watch over resting debris has been all the way round.
 #if !UE_BUILD_SHIPPING
  FString Rods11(int32& Count) const; // Bars and pipes that hang where a front stood.
@@ -579,6 +581,8 @@ public:
  double Spandrel10(int32 Index,int32 Bay,bool Spawn);
  void Footing10(int32 Index);
  bool Threat10(int32 Index) const; // Queued, leaning, or still coming down.
+ TSharedPtr<struct FRecall13> Recall13; // SOLO, seen again from the air.
+ TSharedPtr<Rigid13::FWarden> Warden13; // Watches what the solver costs.
  TSharedPtr<struct FTopples10> Topples10;
  TSharedPtr<struct FOrbit10> Flight10; // The live flight round a buried fighter.
  TSharedPtr<struct FReplay10> Tape10;  // The kill cam of a duel.

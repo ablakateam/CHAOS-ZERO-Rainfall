@@ -10,6 +10,7 @@
 #include "Rival8.h"
 #include "Duel8.h"
 #include "Topple10.h"
+#include "Rigid13.h"
 #include "EngineUtils.h"
 #include "Components/SplineMeshComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -36,7 +37,7 @@ struct FSettle9
 
 namespace Settle9
 {
-constexpr int32 Pool=104,Keep=14; // MaxFalls in Collapse.cpp, and room for the next section.
+constexpr int32 Keep=14; // Room for the next section.
 constexpr double Gap=14.;
 enum class ESeat:uint8{Firm,Tipping,Floating};
 const FName Rubble(TEXT("Rubble")),Dressing(TEXT("FixtureVisual33")),Proxy(TEXT("RoomProxy33"));
@@ -218,6 +219,7 @@ void AZeroRunner::Loosen9(const FBox& Where)
  if(!Where.IsValid||Where.ContainsNaN())return;
  if(!Settle9)Settle9=MakeShared<FSettle9>();
  Settle9->Loose.Add(Where.ExpandBy(FVector(24.,24.,30.)));
+ if(Topples10)Topples10->Scatter.Wake(Where.ExpandBy(FVector(40.,40.,60.)));
 }
 
 void AZeroRunner::Frozen9(UInstancedStaticMeshComponent* Batch,const FTransform& Tx,const FVector& V)
@@ -346,6 +348,7 @@ void AZeroRunner::Support9(float Dt)
  if(S.Queue.IsEmpty())return;
  for(auto& P:S.Queue)P.Age+=Dt;
  const auto Skip=Settle9::Skip(*this);
+ const int32 Pool13=Rigid13::Falls(*this);
  int32 Heavy=24,Light=14,Falls=6;
  double Spent=0.; // Seconds of this tick. A long queue may use a third of a millisecond.
  // Known to hang free comes first, the highest before the others. After that first in,
@@ -358,7 +361,7 @@ void AZeroRunner::Support9(float Dt)
   // A tilted block that lay still for three seconds stays. Moving it later would look wrong.
   const int32 Taken=Masonry.Num()+ReservedLeaves5;
   if(P.Leans&&P.Age>3.f){S.Queue.RemoveAt(I,1,EAllowShrinking::No);continue;}
-  if(P.Leans&&Taken>=Settle9::Pool-5*Settle9::Keep||P.Bare&&Taken>=Settle9::Pool-2||P.Small&&Taken>=Settle9::Pool-4*Settle9::Keep){++I;continue;}
+  if(P.Leans&&Taken>=Pool13-5*Settle9::Keep||P.Bare&&Taken>=Pool13-2||P.Small&&Taken>=Pool13-4*Settle9::Keep){++I;continue;}
   auto* B=P.Batch.Get();
   const int32 Item=B&&B->GetStaticMesh()?Settle9::Find(B,P.Tx):INDEX_NONE;
   if(Item==INDEX_NONE){S.Queue.RemoveAt(I,1,EAllowShrinking::No);continue;}
@@ -380,7 +383,7 @@ void AZeroRunner::Support9(float Dt)
      Tilted&&(!P.Tips||P.Age>3.f||FVector::DistSquared(Mid,Eye)>FMath::Square(4000.))||Known&&Known->Tries>(Tilted?0:2))Verdict=Settle9::ESeat::Firm;
   if(Verdict==Settle9::ESeat::Firm){S.Queue.RemoveAt(I,1,EAllowShrinking::No);continue;}
   const bool Bare=Solid&&Verdict==Settle9::ESeat::Floating;
-  if(Masonry.Num()+ReservedLeaves5>=Settle9::Pool-(Bare?2:Solid?5*Settle9::Keep:4*Settle9::Keep)){S.Queue[I].Bare=Bare;S.Queue[I].Leans=Solid&&!Bare;S.Queue[I].Small=!Solid;++I;continue;}
+  if(Masonry.Num()+ReservedLeaves5>=Pool13-(Bare?2:Solid?5*Settle9::Keep:4*Settle9::Keep)){S.Queue[I].Bare=Bare;S.Queue[I].Leans=Solid&&!Bare;S.Queue[I].Small=!Solid;++I;continue;}
   const FBox Was=Settle9::Part(B,P.Tx);
   FVector Push12=P.V;
   if(High12){

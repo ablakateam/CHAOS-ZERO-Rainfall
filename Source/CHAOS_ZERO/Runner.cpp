@@ -1,6 +1,8 @@
 #include "Zero.h"
 #include "Body12.h"
 #include "Edge13.h"
+#include "BlackBox13.h"
+#include "Recall13.h"
 #include "Paint11.h"
 #include "Pages11.h"
 #include "Echo11.h"
@@ -209,6 +211,7 @@ void AZeroRunner::BeginPlay()
  Budget=FMath::Clamp(Budget,10,15);Quality=FMath::Clamp(Quality,0,3);
  InitDisplay();
  Apply(false);
+ BlackBox13::Open(*this);
  // Startup proof is separate from the isolated title performance probe.
  const TCHAR* Cmd=FCommandLine::Get();
  if(FParse::Param(Cmd,TEXT("ZeroBoot"))&&FParse::Param(Cmd,TEXT("RenderOffscreen"))&&
@@ -233,7 +236,7 @@ void AZeroRunner::BeginPlay()
  Edge13=MakeShared<FEdge13>();Edge13->Build(*this);
  Topples10=MakeShared<FTopples10>();Topples10->Warm(*this);
  Flight10=MakeShared<FOrbit10>();Tape10=MakeShared<FReplay10>();
- Paint11=MakeShared<FPaint11>();Pall11=MakeShared<FPall11>();Echo11=MakeShared<FEcho11>();Pages11=MakeShared<FPages11>();Body12=MakeShared<FBody12>();
+ Paint11=MakeShared<FPaint11>();Pall11=MakeShared<FPall11>();Warden13=MakeShared<Rigid13::FWarden>();Warden13->Open(*this);Recall13=MakeShared<FRecall13>();Echo11=MakeShared<FEcho11>();Pages11=MakeShared<FPages11>();Body12=MakeShared<FBody12>();
  SetupRunner();
  if(Wear.IsEmpty())return; // Setup requested exit before any gear was created.
  // R6 uses the same assembled body, garment and face on every path.
@@ -318,7 +321,7 @@ int AZeroRunner::Rows() const
   case EScreen::Map:case EScreen::Help:return Pages11->Rows(*this);
   case EScreen::Pause:return 6;
   case EScreen::Title:return StopRow(Stops11);
-  default:return 3;
+  default:return Screen==EScreen::Results&&Recall13&&Recall13->Ready(*this)?4:3;
  }
 }
 
@@ -396,6 +399,7 @@ void AZeroRunner::Change(int Dir)
  }else if(Screen==EScreen::Results){
   if(Versus8&&Row==1){SetLevel8(RivalLevel8+(Dir<0?-1:1));return;}
   if(Row<2)Again8(Row==1);
+  else if(Row==2&&Rows()==4)Recall13->Begin(*this);
   else{ClearRound();Enter(EScreen::Title);}
  }
 }
@@ -407,6 +411,7 @@ void AZeroRunner::Equip(int Next)
 void AZeroRunner::Controls(float Dt)
 {
  if(DisplayControls())return;
+ if(Recall13&&Recall13->On)return; // Any key ends it, see there.
  if(Tape10&&Tape10->Playing){
   // Any key ends the kill cam.
   if(PC->WasInputKeyJustPressed(EKeys::AnyKey))Tape10->Stop(*this);
@@ -424,6 +429,10 @@ void AZeroRunner::Controls(float Dt)
  auto Down=[&](FKey K){return PC->IsInputKeyDown(K);};
  auto Up=[&](FKey K){return PC->WasInputKeyJustReleased(K);};
  if(Screen==EScreen::Title&&Press(EKeys::F)){Free=true;Start(Seed);return;}
+ if(Screen==EScreen::Title&&BlackBox13::Broken()){
+  if(Press(EKeys::B)){BlackBox13::Show();return;}
+  if(Press(EKeys::X)){BlackBox13::Hide();return;}
+ }
  if(Press(EKeys::Escape)||Press(EKeys::Gamepad_FaceButton_Right)){
   if(Screen==EScreen::Run){Enter(EScreen::Pause);return;}
   else if(Sheet11(Screen))Enter(Parent);
@@ -548,6 +557,7 @@ bool AZeroRunner::OldLens11()
 
 void AZeroRunner::CalcCamera(float Dt,FMinimalViewInfo& V)
 {
+ if(Recall13&&(Recall13->On||Recall13->Holds)&&Recall13->View(*this,V))return;
  constexpr double PortraitDepth=425.;
  CourierView::SyncView(*this,InFirst());
  V.bUseFirstPersonParameters=false;
@@ -848,6 +858,7 @@ void AZeroRunner::Tick(float D)
  Super::Tick(D);
  FollowSource5();
  TickDisplay();
+ BlackBox13::Tick(*this);
  if(!PC)PC=Cast<APlayerController>(GetController());
  if(!PC||Wear.Num()<19)return;
  // Repay pauses in custom simulation time only during play. Never re-tick Chaos.
@@ -892,10 +903,12 @@ void AZeroRunner::Tick(float D)
   if(PerfTitle){if(MeasureTitle42(D))return;}
   else Controls(D);
 #else
-  if(Test||Capture||Demo)Auto(D);else{Controls(D);if(KeyTest)InputProof();}
+  if(PerfTitle){if(MeasureTitle42(D))return;}
+  else if(Test||Capture||Demo)Auto(D);else{Controls(D);if(KeyTest)InputProof();}
   if(Test&&FParse::Param(FCommandLine::Get(),TEXT("ZeroCollection38")))return;
 #endif
  }
+ if(Recall13)Recall13->Tick(*this,D);
  if(Echo11)Echo11->Tick(*this,D); // Before the rules of this frame. It may put the whole street back.
  Layers5.Tick(*this,D);
  if(Screen==EScreen::Run||Screen==EScreen::Results){
@@ -959,7 +972,7 @@ void AZeroRunner::Tick(float D)
   if(!PerfTitle&&(Test||Demo||Capture))CostLog38+=FString::Printf(TEXT("%d,%.5f,%.5f,%.5f,%.5f,%d,%d,%d,%d\n"),Frame-1,Clock,
     (AirAt38-PoseAt38)*1000.,(T-AirAt38)*1000.,StepGate,Fires.Num(),Jets.Num(),Runout.Num(),Masonry.Num());
   if(Screen==EScreen::Run){
-   bool TrackShot=Follow&&!Versus8&&!InDanger()&&!Shots.IsEmpty()&&Shots.Last().Windup<=0;
+   bool TrackShot=Follow&&!Versus8&&!(Recall13&&Recall13->On)&&!InDanger()&&!Shots.IsEmpty()&&Shots.Last().Windup<=0;
    if(TrackShot){
     const auto& S=Shots.Last();Track=S.P;TrackingTool=S.Tool;
     TrackRot=S.V.Rotation();TrackRot.Pitch=FMath::Clamp(TrackRot.Pitch,-57.,58.);
@@ -992,7 +1005,7 @@ void AZeroRunner::Tick(float D)
    AdvanceCity(D);
    StepShots8(D,true);
    AdvanceDuel8(D);
-  }
+  }else if(Screen==EScreen::Results&&Recall13&&Recall13->Done)AdvanceCity(D); // Skipped in the middle of a fall.
   Pose(D);
  }
 }

@@ -1,7 +1,7 @@
 ﻿BEFORE YOU PLAY
 
-SAVE YOUR WORK FIRST
-On our own development computer the whole PC has frozen five times when the game was started or its resolution was changed on the monitor. We have not found the cause and do not know yet whether the game is to blame. Save open documents before you start. If the picture flickers or disappears, please close the game and tell us.
+THIS IS A BETA
+Please save open documents before you play, as with any unfinished program.
 
 WHAT YOU NEED
 At least: Windows 10 64 bit, a processor with 4 cores, 8 GB of memory, a graphics card with DirectX 11 and 4 GB (like GTX 1650).
@@ -13,3 +13,6 @@ Start "CHAOS ZERO (in a window)" from the Start menu.
 
 HOW TO TELL US
 Issues page of the project on GitHub. Write what you did, what you saw and which graphics card you have. A picture or a short video helps a lot.
+
+THE BLACK BOX
+If the game ever breaks off, it has kept its last seconds in a small file. The menu offers it at the next start (key B). It is never sent by itself. Attach it to your report.

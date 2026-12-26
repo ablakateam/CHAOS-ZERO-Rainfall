@@ -1,4 +1,5 @@
 #include "Zero.h"
+#include "Rigid13.h"
 #include "NovaStyle5.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInterface.h"
@@ -21,7 +22,7 @@
 #include "RenderTimer.h"
 #include "RHI.h"
 #include "UnrealClient.h"
-#if UE_BUILD_SHIPPING
+#if UE_BUILD_SHIPPING||UE_BUILD_DEVELOPMENT // Development: only to look into a jerk, never for the numbers.
 #include "InputKeyEventArgs.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -43,7 +44,7 @@ struct FPerfTitle42
  FDelegateHandle Pre,Post;
  double Start=0,BufferStart=0;
  bool Complete=false,Stress=false,ImpactOK=false;
-#if UE_BUILD_SHIPPING
+#if UE_BUILD_SHIPPING||UE_BUILD_DEVELOPMENT // Development: only to look into a jerk, never for the numbers.
  bool Game5=false,Stayed5=true,Jumped5=false;
  int32 Step5=0;
  double Distance5=0.;
@@ -111,7 +112,7 @@ struct FPerfTitle42
  }
 };
 
-#if UE_BUILD_SHIPPING
+#if UE_BUILD_SHIPPING||UE_BUILD_DEVELOPMENT // Development: only to look into a jerk, never for the numbers.
 #include "StressPerf43.inl"
 #include "GamePerf5.inl"
 #include "DuelPerf8.inl"
@@ -119,7 +120,7 @@ struct FPerfTitle42
 
 bool AZeroRunner::EnterTitlePerf42()
 {
-#if UE_BUILD_SHIPPING
+#if UE_BUILD_SHIPPING||UE_BUILD_DEVELOPMENT // Development: only to look into a jerk, never for the numbers.
  const TCHAR* Cmd=FCommandLine::Get();
  const bool Stress=FParse::Param(Cmd,TEXT("ZeroStressPerf"));
  const bool Game5=FParse::Param(Cmd,TEXT("ZeroGamePerf"));
@@ -159,7 +160,7 @@ bool AZeroRunner::EnterTitlePerf42()
 
 bool AZeroRunner::MeasureTitle42(float Delta5)
 {
-#if UE_BUILD_SHIPPING
+#if UE_BUILD_SHIPPING||UE_BUILD_DEVELOPMENT // Development: only to look into a jerk, never for the numbers.
  if(TitlePerf42&&TitlePerf42->Game5)return GamePerf5::Tick(*this,*TitlePerf42,Delta5);
  if(TitlePerf42&&TitlePerf42->Duel8)return DuelPerf8::Tick(*this,*TitlePerf42,Delta5);
  if(TitlePerf42&&TitlePerf42->Stress)return Stress43::Tick(*this,*TitlePerf42);

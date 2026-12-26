@@ -12,7 +12,7 @@ if(Capture&&!Reel42.IsEmpty()){
  const bool LookReview5=Reel42=="Look5";
  const bool FullLook6=LookReview5&&FParse::Param(FCommandLine::Get(),TEXT("ZeroLookMovie6"));
  const bool Fracture45=Reel42=="Fracture45";
- const bool Versus=Reel42=="Rival8"||Reel42=="Burial8"||Reel42=="Duel8"||Reel42=="Signs9"||Reel42=="Alley10"||Reel42=="Fall10"||Reel42=="Kill10"||Reel42=="Death10"||Reel42=="Smoke11"||Reel42=="Echo11"||Reel42=="Turns11"||Reel42=="Fate11"||Reel42=="Lens11"||Reel42=="Blow12"||Reel42=="Help12"||Reel42=="Edge13"||Reel42=="Press13";
+ const bool Versus=Reel42=="Rival8"||Reel42=="Burial8"||Reel42=="Duel8"||Reel42=="Signs9"||Reel42=="Alley10"||Reel42=="Fall10"||Reel42=="Kill10"||Reel42=="Death10"||Reel42=="Smoke11"||Reel42=="Echo11"||Reel42=="Turns11"||Reel42=="Fate11"||Reel42=="Lens11"||Reel42=="Blow12"||Reel42=="Help12"||Reel42=="Edge13"||Reel42=="Press13"||Reel42=="Study13";
  const bool Stills43=Hud43&&FParse::Param(FCommandLine::Get(),TEXT("ZeroHudStills"));
  const bool PairedHud5=Hud43&&FParse::Param(FCommandLine::Get(),TEXT("ZeroHudPair5"));
  auto HudStill43=[PairedHud5](int32 Sample){
@@ -23,8 +23,8 @@ if(Capture&&!Reel42.IsEmpty()){
  };
  int32 Short8=0; // A shorter take for lighting trials.
  if(Versus)FParse::Value(FCommandLine::Get(),TEXT("ZeroFrames8="),Short8);
- const int Count=Short8>0?Short8:Versus?(Reel42=="Rival8"?780:Reel42=="Signs9"?590:Reel42=="Alley10"?448:Reel42=="Fall10"?6*190:Reel42=="Burial8"?840:Reel42=="Kill10"?560:Reel42=="Smoke11"?1200:Reel42=="Echo11"?2950:Reel42=="Fate11"?990:Reel42=="Turns11"?4400:Reel42=="Lens11"?280:Reel42=="Blow12"?900:Reel42=="Help12"?460:Reel42=="Press13"?240:Reel42=="Edge13"?(FParse::Param(FCommandLine::Get(),TEXT("ZeroTake10=0"))?1121:FParse::Param(FCommandLine::Get(),TEXT("ZeroTake10=4"))?3361:2081):Reel42=="Death10"?420:2700):LookReview5?CZLook5::End:Reel42=="Finale5"?960:Gallery6?26*90:JangaReel5?16*90:Fracture5?20*60:Dust45?300:Fracture45?16*60:Hands44?600:Reel42=="FaceB1"?240:Hud43?660:Reel42=="Knees"?990:Still?96:Run||Reel42=="Nova"?2700:Close?900:
-  Reel42=="Attract5"?2700:Reel42=="Echo"?2250:Reel42=="Menu11"?3620:Reel42=="Pulse"?3300:Reel42=="Probe"?360:1800;
+ const int Count=Short8>0?Short8:Versus?(Reel42=="Rival8"?780:Reel42=="Signs9"?590:Reel42=="Alley10"?448:Reel42=="Fall10"?6*190:Reel42=="Burial8"?840:Reel42=="Kill10"?560:Reel42=="Smoke11"?1200:Reel42=="Echo11"?2950:Reel42=="Fate11"?990:Reel42=="Turns11"?4400:Reel42=="Lens11"?280:Reel42=="Blow12"?900:Reel42=="Help12"?460:Reel42=="Press13"?240:Reel42=="Study13"?420:Reel42=="Edge13"?(FParse::Param(FCommandLine::Get(),TEXT("ZeroTake10=0"))?1121:FParse::Param(FCommandLine::Get(),TEXT("ZeroTake10=4"))?3361:2081):Reel42=="Death10"?420:2700):LookReview5?CZLook5::End:Reel42=="Finale5"?960:Gallery6?26*90:JangaReel5?16*90:Fracture5?20*60:Dust45?300:Fracture45?16*60:Hands44?600:Reel42=="FaceB1"?240:Hud43?660:Reel42=="Knees"?990:Still?96:Run||Reel42=="Nova"?2700:Close?900:
+  Reel42=="Attract5"?2700:Reel42=="Echo"?2250:Reel42=="Menu11"?3620:Reel42=="Settings13"?620:Reel42=="Recall13"?1800:Reel42=="Pulse"?3300:Reel42=="Probe"?360:1800;
  if(Frame>=Count){
   if(Frame==Count){
    if(Reel42=="Attract5")Check(ProofCinema5(true),TEXT("Five GPU backgrounds and uninterrupted menu navigation"));
@@ -32,6 +32,9 @@ if(Capture&&!Reel42.IsEmpty()){
    UGameViewportClient::OnScreenshotCaptured().Remove(FilmHandle);
    Check(FilmFrames==((LookReview5&&!FullLook6)?CZLook5::Expected:Stills43?(PairedHud5?34:22):Still?1:Wrap?0:Count),FString::Printf(TEXT("%s / %d captured"),*Reel42,FilmFrames));
    if(Versus&&Body12)for(int32 Who=0;Who<2;++Who)if(Body12->Worst[Who].Frames)Report+=Body12->Sum(Who)+TEXT("\n");
+   if(Topples10&&Topples10->Overlap13.Frames)Report+=Rigid13::Tell(Topples10->Overlap13)+TEXT("\n");
+   if(Topples10)Report+=FString::Printf(TEXT("Debris13 light bodies at once %d of %d, heavy %d of %d, laid %d, manners %d %d %d %d %d %d, smoke cost %.1f, solver at most %.1f ms, worst step %.2f ms: hit %.1f copy %.1f release %.1f crumble %.1f pose %.1f signs %.1f slabs %.1f dust %.1f wall %.1f loose %.1f\n"),Topples10->Scatter.PeakSolid13,Rigid13::Loose(*this),
+     PeakFalls,Rigid13::Falls(*this),Topples10->Scatter.Laid,Topples10->Manners13[0],Topples10->Manners13[1],Topples10->Manners13[2],Topples10->Manners13[3],Topples10->Manners13[4],Topples10->Manners13[5],Pall11?Pall11->Cost:0.,Warden13?Warden13->Worst:0.f,Topples10->WorstMs,Topples10->PartMs[0],Topples10->PartMs[1],Topples10->PartMs[2],Topples10->PartMs[3],Topples10->PartMs[4],Topples10->PartMs[5],Topples10->PartMs[6],Topples10->PartMs[7],Topples10->PartMs[8],Topples10->PartMs[9]);
    // A burial is shown slower than the 30 Hz capture step.
    if(!Versus||Reel42=="Rival8")Check(FMath::Abs(Clock-Count/30.f)<.09f,"30 Hz game clock");
    if(Dust45){
@@ -40,9 +43,9 @@ if(Capture&&!Reel42.IsEmpty()){
     Check(GroundPulses45>0&&GroundSprites45==(Control45?0:GroundPulses45),
      FString::Printf(TEXT("Ground pulses %d via JangaFX %d control %d"),GroundPulses45,GroundSprites45,int(Control45)));
    }
-   if(Fracture5)Check(PeakFalls>0&&PeakFalls<=104&&!Crushed&&Screen==EScreen::Run,
+   if(Fracture5)Check(PeakFalls>0&&PeakFalls<=Rigid13::Falls(*this)&&!Crushed&&Screen==EScreen::Run,
     FString::Printf(TEXT("Fracture5 peak %d reserved bodies, player clear"),PeakFalls));
-   if(Fracture45)Check(PeakFalls>0&&PeakFalls<=104&&!Crushed&&Screen==EScreen::Run,
+   if(Fracture45)Check(PeakFalls>0&&PeakFalls<=Rigid13::Falls(*this)&&!Crushed&&Screen==EScreen::Run,
     FString::Printf(TEXT("Fracture45 peak %d active structural bodies, player clear"),PeakFalls));
    Check(TitleBook&&TitlePanel&&NativeBody&&NativeBody->GetAnimInstance(),"Title and Nova runtime assets");
    if(NovaActor6){
@@ -152,6 +155,8 @@ if(Capture&&!Reel42.IsEmpty()){
 #include "FractureReview45.inl"
  }else if(Reel42=="Finale5"){
 #include "FinaleReview5.inl"
+ }else if(Reel42=="Recall13"){
+  Reel13(N,Count,Dt);
  }else if(Reel42=="Knees"){
   // Real character input and capsule, without synthetic bone positions.
   if(!N){Free=true;Start(2099);Follow=false;Look=FRotator(-8.,0.,0.);}
@@ -202,6 +207,7 @@ if(Capture&&!Reel42.IsEmpty()){
  if(Reel42=="Menu11"){
 #include "MenuReview11.inl"
  }
+ if(Reel42=="Settings13")Reel13(N,Count,Dt);
  if(Reel42=="FaceB1"&&(N==106||N==190)){Row=(Row+1)%Rows();Sound("Navigate",{},.5f,4);}
  if(Reel42=="Title"||Reel42=="Probe"){
   if((Reel42=="Title"&&(N==247||N==286||N==335))||(Reel42=="Probe"&&(N==40||N==70||N==99))){Row=(Row+1)%Rows();Sound("Navigate",{},.5f,4);}

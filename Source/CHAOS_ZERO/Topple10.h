@@ -1,6 +1,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Math/RandomStream.h"
+#include "Rigid13.h"
 
 class AZeroRunner;
 class AActor;
@@ -26,8 +27,8 @@ struct FToss10
  void Apply(FVector& P,FRotator& R,FVector& V) const;
 };
 
-// Loose parts of a facade in flight: frames, rails, pipes, units, whole signs. They are drawn
-// only, have no body and hurt nobody. They land on the pavement and stay for the round.
+// Loose parts of a facade in flight: frames, rails, pipes, units, whole signs. They hurt nobody and stay for
+// the round. Since R13 each has a body of its own in the solver: they land on the rubble, not inside it.
 struct FScatter10
 {
  struct FPool { TWeakObjectPtr<UStaticMesh> Mesh; TArray<TWeakObjectPtr<UObject>> Slots; TWeakObjectPtr<UInstancedStaticMeshComponent> Comp; };
@@ -46,13 +47,18 @@ struct FScatter10
   FVector Foot=FVector::ZeroVector,Axis=FVector::ForwardVector,Arm=FVector::ZeroVector;
   double Tall=0.,Tilt=0.,Swing=0.;
   TArray<FPart,TInlineAllocator<2>> Parts;
+  Rigid13::FBody Rigid;
+  float Quiet=0.f; // Seconds it has hardly moved.
+  bool Firm=false; // At rest it is part of the ground.
  };
  TArray<FPool> Pools;
  TArray<FBody> Active,Rested;
  int32 Serial=0;
  TWeakObjectPtr<AActor> Home;
  TMap<FString,TWeakObjectPtr<UInstancedStaticMeshComponent>> Models;
- int32 Laid=0,Peak=0;
+ int32 Laid=0,Peak=0,Solid13=0,PeakSolid13=0;
+ void Wake(const FBox& Where); // What it lay on is gone.
+ void Let(); // Time stands still: nothing moves them any more.
  void Add(AZeroRunner& G,TConstArrayView<TPair<UStaticMeshComponent*,FTransform>> Parts,const FVector& Reach,const FQuat& Q,const FVector& P,const FVector& V,const FVector& Spin);
  // A plain lump of wall or steel in one of the kit shapes.
  void Lump(AZeroRunner& G,const FString& Shape,const FString& Finish,const FVector& P,const FQuat& Q,const FVector& Size,const FVector& V,const FVector& Spin);
@@ -77,6 +83,23 @@ struct FTopple10
  FTransform Move[2]; // 0 what stands, 1 what comes down.
  bool Hit=false,Built=false,Rung=false,Torn=false,Roomy=false,Rear=false;
  double Over10=0.; // How far it goes over sideways, -1 to 1 along the facade.
+ // R13. Not two houses go down the same way. Chosen from where and how it was hit, and by the dice.
+ enum class EManner:uint8{Lean,Pancake,Tree,Twist,Slip,Crown};
+ struct FManner13
+ {
+  EManner Kind=EManner::Lean;
+  bool TopFirst=false;           // The storeys above the hinge go from the roof down.
+  float HoldUp=.07f,HoldDown=.2f; // Until the first of them goes, above and below.
+  float PaceUp=1.f,PaceDown=.21f;
+  double Lean=1.,Turn=0.;         // Share of the usual lean, and how far it twists, in radians.
+  double Tip=1.,Reach=1350.;      // How eagerly it goes over, and how far the roof may land.
+  double Sink=540.,SinkMost=900.,Slide=190.,SlideMost=210.;
+ };
+ FManner13 Manner;
+ double Yaw=0.,YawRate=0.;
+ TMap<int32,Rigid13::FBody> Cores; // Every storey that has not let go yet is solid for the debris.
+ bool Storey13(const AZeroRunner& G,int32 Storey,FVector& P,FQuat& Q,FVector& Half) const;
+ int32 Above13() const {return Manner.TopFirst?Hinge+Floors+1-NextUp:NextUp;}
  uint32 Gone=0; // One bit per storey.
  int32 NextUp=0,NextDown=0,Creaks=0,Bursts=0,HoleStorey=0;
  float WaitUp=0.f,WaitDown=0.f,NextPuff=0.f,NextChip=0.f;
@@ -113,6 +136,8 @@ struct FTopple10
  void Release(AZeroRunner& G,int32 Storey);
  void Crumble(AZeroRunner& G,int32 Storey);
  FToss10 Toss() const;
+ // Is this head inside a storey that is coming down? With its speed there.
+ bool Over13(const AZeroRunner& G,const FVector& Head,FVector& Speed) const;
  // They break when the storeys go. Nothing holds them in the air after that.
  void Snap11(AZeroRunner& G);
  void Finish(AZeroRunner& G);
@@ -126,6 +151,11 @@ struct FTopples10
  FScatter10 Scatter;
  const FToss10* Tossing=nullptr;
  int32 Leaned=0,Storeys=0;
+ FTopple10::EManner Last13=FTopple10::EManner::Lean;
+ int32 Manners13[6]={0,0,0,0,0,0};
+#if !UE_BUILD_SHIPPING
+ Rigid13::FCount13 Overlap13;
+#endif
  double WorstMs=0.,PartMs[10]={}; // Whole step, and the worst of: hit, copy, release, crumble, pose, signs, slabs, dust, wall, loose parts.
 
  void Warm(AZeroRunner& G); // Load everything a fall needs before the first one.
@@ -139,5 +169,6 @@ struct FTopples10
  double Sideways(int32 Section) const;
  FTransform Carry(int32 Section,double Z) const;
  void Clear(AZeroRunner& G);
+ void Meet13(AZeroRunner& G); // Whoever the house itself lands on.
  FTopple10* Find(int32 Section) const;
 };

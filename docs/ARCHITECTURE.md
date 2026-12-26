@@ -46,10 +46,11 @@ The number at the end of a file or variable is the version that introduced it: `
 |---|---|
 | `District.cpp`, `Interiors.cpp`, `City37.*` | builds streets, houses, rooms, lamps, wires |
 | `Brands9.inl`, `Alley10.inl` | signs, murals, posters and neon, each tied to the house that carries it |
-| `Topple10.*` | a house that was hit: hole, shudder, slow lean, then storey after storey. The leaning front is a moving copy of the same instances, so everything on it leans along |
+| `Topple10.*` | a house that was hit: hole, shudder, one of six ways of falling, then storey after storey. The leaning front is a moving copy of the same instances, so everything on it leans along |
 | `Collapse.cpp` | the falling pieces: Chaos bodies, wake-up, chains to neighbours, impacts, and who is under them |
 | `Refracture.cpp`, `Fragment*`, `Fracture*` | large pieces that break again when they land |
 | `Settle9.cpp` | asks every resting piece what holds it up, and lets it fall if nothing does |
+| `Rigid13.*` | the volume of the small pieces: solver bodies without an actor, so that hundreds of frames, pipes and plates can lie on each other |
 | `Edge13.*` | nobody and no camera gets behind the walls of the map |
 | `Wreck43.inl`, `Street35.cpp` | vehicles and street furniture |
 | `Physics38.cpp`, `Dynamics37.inl` | isolated tests of our own rigid-body steps |
@@ -76,7 +77,9 @@ The number at the end of a file or variable is the version that introduced it: `
 | `Echo11.*`, `EchoSkin11.*` | records a turn, plays it back as a shadow that really throws, turns the street back, keeps the warnings |
 | `Replay10.*` | the slow flight around a fallen fighter, and the kill cam from a tape of the last seconds |
 | `Paint11.*` | red paint on body, street and lens |
-| `Pall11.*`, `Janga5.*`, `StreetFX35.cpp` | smoke, dust and fire |
+| `Recall13.*` | the flight over a finished round of SOLO: the round again from its tape, and the plan of the camera |
+| `Pall11.*`, `Janga5.*`, `StreetFX35.cpp` | smoke, dust and fire. A puff of smoke is a ball of space that the material `M_Smoke13` walks through |
+| `BlackBox13.*` | the black box |
 
 ### 🖥️ Interface and sound
 

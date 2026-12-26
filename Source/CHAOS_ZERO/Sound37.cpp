@@ -1,4 +1,5 @@
 #include "Zero.h"
+#include "Rigid13.h"
 #include "City37.h"
 #include "Components/AudioComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -66,6 +67,7 @@ static void NearRain(AZeroRunner& G,FVector Listener,const FHitResult& Roof,floa
 
 void AZeroRunner::EndPlay(const EEndPlayReason::Type Reason)
 {
+ if(Warden13)Warden13->Close();
  EndNova6();
  Finale5.Reset(*this);
  Layers5.Shutdown();
@@ -76,6 +78,7 @@ void AZeroRunner::EndPlay(const EEndPlayReason::Type Reason)
  if(SourceController5&&IsValid(SourceController5))SourceController5->Destroy();
  if(Source5&&IsValid(Source5))Source5->Destroy();
  EndCinema5();
+ Topples10.Reset(); // Its bodies belong to the solver of this world.
  Super::EndPlay(Reason);
 }
 

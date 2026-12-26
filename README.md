@@ -40,6 +40,10 @@ One hit is enough to break a building. It shudders, leans for about two seconds 
 <td width="50%"><img src="media/killcam.webp" alt="The kill cam: Nova runs under a falling sign" width="100%"><br><b>🎥 Slow motion and a kill cam</b><br>The last second again, from another side. Any key skips it.</td>
 <td width="50%"><img src="media/echo.webp" alt="A golden shadow repeats the last turn next to Nova" width="100%"><br><b>⏳ Time that comes back</b><br>In ECHO your own shadow fights beside you.</td>
 </tr>
+<tr>
+<td width="50%"><img src="media/flight.webp" alt="Seen from above: houses fall one after the other, a line of light shows where Nova ran" width="100%"><br><b>🚁 Your round from the air</b><br>SOLO ends with a flight. The line of light is the way you ran.</td>
+<td width="50%"><img src="media/ways.webp" alt="Six pictures: a house leans, sinks, goes over like a tree, turns, slides off its stump, crumbles from the roof" width="100%"><br><b>🎲 Six ways to fall</b><br>Where you hit it and what stands beside it decide. Every piece has a volume and lands on the others.</td>
+</tr>
 </table>
 
 ## 🌀 Three ways to play
@@ -48,7 +52,7 @@ One hit is enough to break a building. It shudders, leans for about two seconds 
 |:-:|---|---|
 | ⏳ | **ECHO** | Half a minute of play, then time turns back, three times over. Your orange shadow repeats everything you did, and its stones are real. |
 | ⚔️ | **DUEL** | You against AXIOM, round by round. Bury them or take all of their health. |
-| 🏗️ | **SOLO** | Only you and the district. Break it, watch it, learn how houses fall. |
+| 🏗️ | **SOLO** | Only you and the district. When your throws are spent, a drone shows the whole round from above. |
 
 <details>
 <summary><b>How ECHO works, in simple words</b></summary>
@@ -98,18 +102,15 @@ We have measured on **one** computer only: GeForce RTX 3080 Ti, Core i9-12900K, 
 
 | Scene | Half of all frames | 95 of 100 frames |
 |---|:-:|:-:|
-| Duel, 2560×1440 | 6.7 ms | 8.7 ms |
-| ECHO, 2560×1440 | 6.7 ms | 9.7 ms |
-| ECHO, 3840×2160 | 10.7 ms | 13.5 ms |
+| Duel, 2560×1440 | 7.1 ms | 9.6 ms |
+| ECHO, 2560×1440 | 7.0 ms | 10.1 ms |
+| ECHO, 3840×2160 | 10.3 ms | 14.2 ms |
 
 16.7 ms is 60 frames a second. The minimum and the recommendation are our **estimate** from these numbers, not a test on those cards. How it runs on yours is exactly what this beta wants to find out: please fill in the [performance form](https://github.com/ablakateam/CHAOS-ZERO-Rainfall/issues/new?template=performance.yml).
 
 </details>
 
 ## 📥 Install
-
-> [!WARNING]
-> **Save your work before you start the game.** On our own development computer the whole PC froze five times when the game was started or its resolution was changed on the monitor. We have not found the cause and do not know yet whether the game is to blame. If the picture flickers or disappears, please close the game and [tell us](https://github.com/ablakateam/CHAOS-ZERO-Rainfall/issues/new/choose).
 
 ### The easy way
 
@@ -174,12 +175,18 @@ This is a beta. We want to hear what broke, what felt wrong and what you liked.
 * 💡 **An idea?** [Tell us](https://github.com/ablakateam/CHAOS-ZERO-Rainfall/issues/new?template=idea.yml).
 * 🖥️ **It simply runs well?** That is useful too. Write which computer you have in the [performance form](https://github.com/ablakateam/CHAOS-ZERO-Rainfall/issues/new?template=performance.yml).
 
+### ✈️ The black box
+
+The game has a recorder like the one in an aeroplane. Once a second it writes a line to the disk: frame times, video memory, resolution, page and place on the map. If the game or the computer ever stops, the last seconds are still there. At the next start the menu says so, and <kbd>B</kbd> shows you the file.
+
+* 📁 The files lie in `%LOCALAPPDATA%\CHAOS_ZERO\Saved\BlackBox`, the twelve newest are kept.
+* 🔒 The game **never sends them**. There is no name, folder or address in them. You can read them with any text editor before you attach one to a report.
+
 <details>
 <summary><b>⚠️ What we know already</b></summary>
 <br>
 
-* The PC freezes on our own computer described above. All of our automatic tests run without a monitor, so they cannot rule this out.
-* Changing the resolution while the game is on the screen is the least tested part. If in doubt, use the shortcut **CHAOS ZERO (in a window)**.
+* Changing the render resolution has been tried on few monitors. Tell us how it goes on yours.
 * In a fall, arms and legs can still overlap by a few centimetres.
 * In ECHO, rubble can hide your figure for about half a second.
 * The video memory in use grows slowly over a long session.

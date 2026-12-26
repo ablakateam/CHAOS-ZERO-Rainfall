@@ -54,6 +54,13 @@ body:
     validations:
       required: true
   - type: textarea
+    id: box
+    attributes:
+      label: Black box / Чёрный ящик
+      description: |
+        Did the game or the computer stop? Drag the newest file from `%LOCALAPPDATA%\CHAOS_ZERO\Saved\BlackBox` here. There are no names in it. /
+        Игра или компьютер остановились? Перетащите сюда самый новый файл из этой папки. Имён в нём нет.
+  - type: textarea
     id: proof
     attributes:
       label: Picture or video / Картинка или видео

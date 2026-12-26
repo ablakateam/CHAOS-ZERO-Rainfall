@@ -3,6 +3,12 @@
 #include "Duel8.h"
 #include "Echo11.h"
 #include "Edge13.h"
+#include "BlackBox13.h"
+#include "Recall13.h"
+#include "Topple10.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
+#include "InputKeyEventArgs.h"
 #include "Rival8.h"
 #include "RunnerBridge5.h"
 #include "Components/CapsuleComponent.h"
@@ -27,6 +33,12 @@ bool AZeroRunner::Reel13(int32 N,int32 Count,float Dt)
 #include "EdgeReview13.inl"
  else if(Reel42=="Press13")
 #include "PressReview13.inl"
+ else if(Reel42=="Study13")
+#include "StudyReview13.inl"
+ else if(Reel42=="Recall13")
+#include "RecallReview13.inl"
+ else if(Reel42=="Settings13")
+#include "SettingsReview13.inl"
  else return false;
  return true;
 }

@@ -809,7 +809,7 @@ void AZeroRunner::Auto(float Dt)
   const bool Still13=Down==City.Num()&&Masonry.IsEmpty()&&Runout.IsEmpty();
   if(Round13<0&&Still13)Round13=Rounds13();
   if(Wait>Limit9||(Wait>15.f&&Still13&&Rounds13()>=Round13+2)){
-   Check(Down==City.Num()&&Towers==TowerCount&&PeakFalls<=104,FString::Printf(TEXT("Full district stress %d/%d sections %d/%d buildings, %d peak structural bodies"),Down,City.Num(),Towers,TowerCount,PeakFalls));
+   Check(Down==City.Num()&&Towers==TowerCount&&PeakFalls<=Rigid13::Falls(*this),FString::Printf(TEXT("Full district stress %d/%d sections %d/%d buildings, %d peak structural bodies"),Down,City.Num(),Towers,TowerCount,PeakFalls));
    int SolidCount=0,DecorCount=0,WreckCount=0,LargeCount=0;
    for(const auto& Piece:Ruins)if(Piece.IsValid()){
     auto* Batch=Cast<UInstancedStaticMeshComponent>(Piece->GetRootComponent());

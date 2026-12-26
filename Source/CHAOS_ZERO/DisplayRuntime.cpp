@@ -1,5 +1,6 @@
 #include "DisplayRuntime.h"
 #include "DisplayScale7.h"
+#include "BlackBox13.h"
 #include "SceneView.h"
 #include "SceneRenderTargetParameters.h"
 #include "SceneViewExtension.h"
@@ -140,8 +141,11 @@ void StopJournal()
     FTSTicker::RemoveTicker(PollHandle);
 }
 
+static bool Proof13 = false; // The film of the settings has no window that could be in front.
+
 static bool Focused()
 {
+    if (Proof13) return Viewport() != nullptr;
     if (!Viewport() || !FSlateApplication::IsInitialized() || !FSlateApplication::Get().IsActive()) return false;
     const auto Window = GEngine->GameViewport->GetWindow();
     return Window && Window->IsActive();
@@ -289,6 +293,7 @@ struct FZeroDisplaySession
     bool FirstLog = true;
     double SettleTime = 0.;
     double NextSample = 0.;
+    double Chosen13 = 0; // When the arrows last moved. The trial starts by itself.
     int64 MaxLocal = -1;
     FRHIViewport* Resource = nullptr;
     void* Swap = nullptr;
@@ -351,6 +356,7 @@ struct FZeroDisplaySession
         const auto S = Memory7();
         const auto Actual = ActualMode();
         const float Scale = ScreenPercent7();
+        BlackBox13::Note(TEXT("resolution"), FString::Printf(TEXT("%s choice %d scale %.1f output %dx%d"), Event, Choice, Scale, Actual.Size.Width, Actual.Size.Height));
         const auto Pixels = Rendered->Size7();
         const int Target = G.ScaleProbe7 ? Scale7::Heights[Choice] : FMath::Min(Output.Height, Scale7::Heights[Choice]);
         const int64 Total = int64(S.RHI.StreamingMemorySize + S.RHI.NonStreamingMemorySize);
@@ -385,8 +391,9 @@ void AZeroRunner::InitDisplay()
     using namespace ZeroDisplay;
     const auto Actual = ActualMode();
     Display = Scale7::Default(Actual.Size);
-    if (Test || Demo || KeyTest || Capture || BootProof || PerfTitle
-        || (!ScaleProbe7 && (!Startup().Enabled || Offscreen7()))) return;
+    Proof13 = Capture && Reel42 == TEXT("Settings13");
+    if (Test || Demo || KeyTest || (Capture && !Proof13) || BootProof || PerfTitle
+        || (!ScaleProbe7 && !Proof13 && (!Startup().Enabled || Offscreen7()))) return;
 
     DisplaySession = MakeShared<FZeroDisplaySession>();
     auto& S = *DisplaySession;
@@ -508,8 +515,9 @@ void AZeroRunner::BrowseDisplay(int Dir)
     if (!DisplaySession || !DisplaySession->Preview.CanStart(FPlatformTime::Seconds())) return;
     Display = Scale7::CycleChoice(Display, Dir, DisplaySession->Output);
     DisplayNotice = Scale7::MaxChoice(DisplaySession->Output) == 0
-        ? TEXT("DIAGNOSTIC WINDOW  /  START R7 FOR BORDERLESS OUTPUT")
-        : TEXT("ENTER TO PREVIEW  /  OUTPUT SIZE STAYS FIXED");
+        ? TEXT("IN A WINDOW  /  START THE GAME IN FULL SCREEN TO CHANGE THIS")
+        : TEXT("APPLIES IN A MOMENT  /  THEN ENTER TO KEEP IT");
+    DisplaySession->Chosen13 = FPlatformTime::Seconds();
 }
 
 void AZeroRunner::DisplayMode()
@@ -521,7 +529,7 @@ void AZeroRunner::DisplayMode()
     if (!S.Preview.CanStart(Now)) return;
     if (!Scale7::MaxChoice(S.Output) || Display > Scale7::MaxChoice(S.Output))
     {
-        DisplayNotice = TEXT("DIAGNOSTIC WINDOW  /  START R7 FOR BORDERLESS OUTPUT");
+        DisplayNotice = TEXT("IN A WINDOW  /  START THE GAME IN FULL SCREEN TO CHANGE THIS");
         return;
     }
     if (S.Applied == Display)
@@ -536,7 +544,7 @@ void AZeroRunner::DisplayMode()
     S.Resizes = 0;
     if (!S.Mark(*this, TEXT("request"), Display) || !(ActualMode().Size == S.Output))
     {
-        DisplayNotice = TEXT("OUTPUT CHANGED OR JOURNAL UNAVAILABLE  /  RESTART R7");
+        DisplayNotice = TEXT("THE SCREEN HAS CHANGED  /  PLEASE RESTART THE GAME");
         return;
     }
     // Never write a trial setting to the confirmed profile. A process restart
@@ -566,7 +574,11 @@ void AZeroRunner::RevertDisplay(const TCHAR* Reason)
 void AZeroRunner::ExitDisplay()
 {
     if (DisplaySeconds()) RevertDisplay(TEXT("CANCELLED"));
-    if (DisplaySession) Display = DisplaySession->Kept;
+    if (DisplaySession)
+    {
+        Display = DisplaySession->Kept;
+        DisplaySession->Chosen13 = 0;
+    }
     DisplayNotice.Reset();
 }
 
@@ -604,6 +616,12 @@ void AZeroRunner::TickDisplay()
     {
         S.SettleTime = 0.;
         S.Mark(*this, TEXT("settled"), S.Applied);
+    }
+    // The arrows used to change the label alone, and only ENTER the picture. Nobody could know that.
+    if (!S.Preview.Active() && Screen == EScreen::Options && S.Chosen13 > 0 && Now - S.Chosen13 > .9)
+    {
+        S.Chosen13 = 0;
+        if (Display != S.Applied) DisplayMode();
     }
     if (!S.Preview.Active()) return;
     S.Observe();
@@ -652,7 +670,9 @@ bool AZeroRunner::DisplayControls()
     GConfig->Flush(false, GGameUserSettingsIni);
     // Read the generated profile, not the config cache that was just modified.
     FConfigFile Disk;
-    Disk.Read(GGameUserSettingsIni);
+    // Since UE 5 the variable holds a name, not a path. Read as a path it was a file that does not exist,
+    // so that no resolution was ever kept.
+    Disk.Read(FConfigCacheIni::GetDestIniFilename(TEXT("GameUserSettings"), nullptr, *FPaths::GeneratedConfigDir()));
     int32 ActualHeight = 0;
     if (!Disk.GetInt(TEXT("Zero"), TEXT("InternalHeight7"), ActualHeight) || ActualHeight != Scale7::Heights[S.Applied])
     {
@@ -666,6 +686,16 @@ bool AZeroRunner::DisplayControls()
     S.Mark(*this, TEXT("kept"), S.Kept);
     DisplayNotice = FString::Printf(TEXT("KEPT   /   %s   /   SAVED FOR NEXT LAUNCH"), *DisplayLabel());
     return true;
+}
+
+namespace ZeroDisplay
+{
+void VideoUse13(int64& Use, int64& Room)
+{
+    const auto S = Memory7();
+    Use = S.Usage;
+    Room = S.Budget;
+}
 }
 
 #include "DisplayProbe7.inl"

@@ -1,6 +1,7 @@
 #include "Janga5.h"
 #include "Zero.h"
 #include "City37.h"
+#include "Pall11.h"
 #include "Contact41.inl"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
@@ -462,13 +463,17 @@ bool FJanga5::Blast(AZeroRunner& G,const FString& Cue,FVector P,float Scale,bool
   const bool Wide=Cue==TEXT("Blast_04_Horizon")||Cue==TEXT("Blast_02_Vault");
   TArray<FLayer,TInlineAllocator<4>> Layers;
   Layers.Add(FLayer{B.Lead,P,Width,.96f});
-  if(Tower){
+  const bool Deep=G.Pall11&&FPall11::Deep(G);
+  if(Deep){
+   if(Tower)G.Pall11->Ring(G,FVector(P.X,P.Y,G.PavingZ(P)),520.,1.f,5+2*G.Quality);
+   else G.Pall11->Jet(G,P,FVector::UpVector,Width*.55,.5f,2);
+  }else if(Tower){
    const FVector Base(P.X,P.Y,G.PavingZ(P));
    Layers.Add(FLayer{Core,Base,1290.f,.84f});
    State->Hybrid.Column(Base,Width*.68f);
   }
   Layers.Add(FLayer{B.Trail,P,Width*(Wide?1.08f:Dense?.93f:.68f),Dense?.78f:.59f});
-  if(!Tower&&Dense)Layers.Add(FLayer{Impact,P,Width*.96f,.64f});
+  if(!Deep&&!Tower&&Dense)Layers.Add(FLayer{Impact,P,Width*.96f,.64f});
   if(Cue==TEXT("Blast_08_Zero"))Layers.Add(FLayer{Midair,P,Width*.51f,.39f});
   return State->Emit(G,Tower?TEXT("tower"):TEXT("blast"),Cue,Layers);
  }
@@ -483,6 +488,11 @@ bool FJanga5::Wave(AZeroRunner& G,FVector P,float Scale)
  const float Width=FMath::Clamp(840.f*Scale,245.f,1480.f);
  const bool Gust=State->Library[Twister].Loaded>0&&G.Wind37.SizeSquared2D()>FMath::Square(Scale>=1.45f?60.:145.)&&
    G.Clock-State->LastGust>4.8&&G.Quality>0;
+ if(G.Pall11&&FPall11::Deep(G)){
+  G.Pall11->Ring(G,P,Width*.42,.62f*FMath::Clamp(Scale,.5f,1.4f),2+G.Quality);
+  G.Cue42("Rocks","ground_wave",P,.23f*Scale);
+  return true;
+ }
  const FLayer Front[]={{Janga5::Wave,P,Width,.85f},{Impact,P,Width*.52f,.48f},{Twister,P,Width*.54f,.29f}};
  const bool Done=State->Emit(G,TEXT("ground_wave"),TEXT("Rocks"),MakeArrayView(Front,Gust?3:2));
  if(Done){
@@ -496,6 +506,11 @@ bool FJanga5::Fracture(AZeroRunner& G,FVector P,float Scale,const FString& Cue)
 {
  using namespace Janga5;
  if(!State)return false;
+ if(G.Pall11&&FPall11::Deep(G)){
+  const FVector Out=(G.Eye-P).GetSafeNormal2D(1.e-4,FVector::ForwardVector);
+  G.Pall11->Jet(G,P,Out,560.*Scale,.55f,1+G.Quality);
+  return true;
+ }
  const FLayer L[]={{Core,P,620.f*Scale,.92f},{Impact,P,499.f*Scale,.80f}};
  return State->Emit(G,TEXT("facade_break"),Cue,L);
 }
@@ -512,6 +527,12 @@ void FJanga5::Landing(AZeroRunner& G,FVector P,float Mass,float Gain,const FStri
  const float Size=(Heavy?580.f:188.f)*(.58f+.89f*Drive);
  const FLayer Large[]={{Impact,P,Size*.91f,.93f},{Janga5::Wave,P,Size*.59f,.48f}};
  const FLayer Small[]={{Impact,P,Size,.56f},{Janga5::Wave,P,Size*1.12f,.26f}};
+ if(Heavy&&G.Pall11&&FPall11::Deep(G)){
+  G.Pall11->Thud(G,P+FVector(0.,0.,30.),Size*.62f,Drive);
+  if(Drive>.55f)G.Pall11->Ring(G,P,Size*.34f,.42f*Drive,1+G.Quality);
+  State->Splash(G,P,Drive);
+  return;
+ }
  const bool Spawned=Heavy?State->Emit(G,TEXT("slab"),Cue,Large):State->Emit(G,TEXT("chunk"),Cue,Small);
  if(Spawned)State->Splash(G,P,Drive);
 }
@@ -525,6 +546,7 @@ void FJanga5::Crack(AZeroRunner& G,FVector P,FVector Normal,float Energy)
 {
  if(!State||G.Crushed||G.Screen!=EScreen::Run)return;
  const FVector N=Normal.GetSafeNormal();
+ if(G.Pall11&&FPall11::Deep(G)){G.Pall11->Jet(G,P+N*8.,N,90.+110.*Energy,.28f+.3f*Energy,1);return;}
  const FVector Kick=N*(80.+140.*Energy)+FVector(0,0,65);
  State->Hybrid.Puff(G,State->Library,FMath::Min(10,State->Limit(G)-State->Active.Num()),
    Janga5::EAerosol6::Dust,P+N*8.,Kick,68.f+94.f*Energy);
@@ -554,6 +576,13 @@ bool FJanga5::Storey10(AZeroRunner& G,FVector P,FVector Normal,float Scale,int32
  using namespace Janga5;
  if(!State||G.Screen!=EScreen::Run)return false;
  const FVector N=Normal.GetSafeNormal(),Q=P+N*70.;
+ if(G.Pall11&&FPall11::Deep(G)){
+  // R13. Out of the seam on all sides, most of it to the front.
+  G.Pall11->Jet(G,Q,N,980.*Scale,1.f,3+2*G.Quality);
+  const FVector Along=FVector::CrossProduct(FVector::UpVector,N);
+  if(G.Quality>0)G.Pall11->Jet(G,P-N*480.+Along*(Step%2?500.:-500.),Along*(Step%2?1.:-1.),700.*Scale,.8f,G.Quality);
+  return true;
+ }
  // The packs take turns, so that neighbouring storeys do not repeat one plume.
  const FLayer Burst[]={{Core,Q,1720.f*Scale,.95f},{Impact,Q-FVector(0,0,60),1380.f*Scale,.86f}};
  const FLayer Roll10[]={{Impact,Q,1560.f*Scale,.92f},{Janga5::Wave,Q-FVector(0,0,90),1240.f*Scale,.55f}};
@@ -567,6 +596,7 @@ void FJanga5::Rise10(AZeroRunner& G,FVector Foot,float Width)
  using namespace Janga5;
  if(!State)return;
  Foot.Z=G.PavingZ(Foot);
+ if(G.Pall11&&FPall11::Deep(G)){G.Pall11->Ring(G,Foot,620.,1.15f,6+4*G.Quality);return;}
  State->Hybrid.Column(Foot,Width);
  const FLayer Base[]={{Janga5::Wave,Foot,1480.f,.9f},{Core,Foot+FVector(0,0,40),1350.f,.88f},{Impact,Foot,1180.f,.7f}};
  State->Emit(G,TEXT("tower"),TEXT("Rocks"),Base);

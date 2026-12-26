@@ -2,6 +2,8 @@
 #include "Replay10.h"
 #include "Duel8.h"
 #include "Echo11.h"
+#include "BlackBox13.h"
+#include "Recall13.h"
 #include "RainTitle.h"
 #include "MediaTexture.h"
 #include "Components/WidgetComponent.h"
@@ -200,6 +202,14 @@ void AZeroHud::DrawHUD()
    Rect(HintX+462+9*i,HintY+97-Beat,5,Beat,Neon);
   }
   PrintTitle(D.Menu,Now10,HintX+24,HintY+73,20,White,0,0,0,424);
+  if(BlackBox13::Broken()){
+   // R13. The last session has no last line. Nothing is sent, the player decides.
+   Rect(205,862,900,92,{.002f,.005f,.007f,.88f*Alpha});
+   Rect(209,868,3,80,A.CopyWithNewOpacity(Alpha));
+   PrintTitle("Body",TEXT("Last time the game broke off. The black box has kept the last seconds."),234,870,26,White,0,0,0,850);
+   PrintTitle(D.Menu,"B   SHOW THE FILE",234,913,20,A.CopyWithNewOpacity(Alpha));
+   PrintTitle(D.Menu,"X   HIDE",500,913,20,White);
+  }
   if(G->DisplayNotice.IsEmpty()){
    // One line about the stop under the hand.
    static const TCHAR* About[]={TEXT("Time turns three times. Your shadow repeats you, the first death is only a vision."),
@@ -257,11 +267,13 @@ void AZeroHud::DrawHUD()
     Rows[1]=FString(TEXT("RIVAL   "))+FDuel8::LevelName(G->RivalLevel8);
     Rows[2]="MAIN MENU";
    }else{
-   Text(G->Crushed?"CRUSHED BY DEBRIS":"ROUND COMPLETE",130,193,40,A);
+   const bool Buried13=G->Crushed||(G->Recall13&&G->Recall13->Holds&&G->Recall13->Buried);
+   Text(Buried13?"CRUSHED BY DEBRIS":"ROUND COMPLETE",130,193,40,A);
    Text(FString::Printf(TEXT("%06d"),G->Score),123,239,139,F);
    Text(FString::Printf(TEXT("%02d  TOWERS     /     %02d  PROPS     /     x%d  BEST CHAIN"),G->Towers,G->PropsBroken,G->Peak),132,402,26,M);
-   if(G->Crushed)Text("KEEP YOUR DISTANCE     /     R   RETRY",132,448,21,A);
+   if(Buried13)Text("KEEP YOUR DISTANCE     /     R   RETRY",132,448,21,A);
    Rows[0]="REPLAY SEED";Rows[1]="NEW SEED";Rows[2]="MAIN MENU";
+   if(G->Rows()==4){Rows[2]=G->Recall13->Done?"FROM THE AIR AGAIN":"SEE IT FROM THE AIR";Rows[3]="MAIN MENU";}
    }
   }
   for(int i=0;i<G->Rows();i++){

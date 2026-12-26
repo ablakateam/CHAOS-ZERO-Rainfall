@@ -162,6 +162,12 @@ void FEcho11::Sample(AZeroRunner& G,int32 Who)
  auto& Tape=Now[Who];
  const float At=G.Duel8->Clock+(Falling?After:0.f);
  if(Tape.Times.Num()&&At-Tape.Times.Last()<Every-.002f)return;
+ Write(G,Who,Tape,At);
+}
+void FEcho11::Write(AZeroRunner& G,int32 Who,FTape& Tape,float At)
+{
+ auto* C=Body(G,Who);
+ if(!C)return;
  const double Begun=FPlatformTime::Seconds();
  const auto& Bones=C->GetComponentSpaceTransforms();
  if(!Tape.Joints)Tape.Joints=Bones.Num();
@@ -540,13 +546,14 @@ void FEcho11::Freeze(AZeroRunner& G)
  for(const auto& F:G.Masonry){
   auto* A=F.Model.Get();
   auto* C=A?Cast<UPrimitiveComponent>(A->GetRootComponent()):nullptr;
-  if(!C||!C->IsSimulatingPhysics()||Loose.Num()>=90)continue;
+  if(!C||!C->IsSimulatingPhysics()||Loose.Num()>=200)continue;
   const FVector V=C->GetPhysicsLinearVelocity();
   if(V.SizeSquared()<FMath::Square(90.)||FVector::DistSquared2D(C->GetComponentLocation(),From)>FMath::Square(6500.))continue;
   Loose.Add({C,C->GetComponentLocation(),V,C->GetPhysicsAngularVelocityInRadians(),C->GetComponentQuat(),double(F.Age)});
  }
  for(const auto& L:Loose)if(auto* C=L.Piece.Get()){C->SetSimulatePhysics(false);C->SetCollisionEnabled(ECollisionEnabled::NoCollision);}
  if(G.Topples10)for(const auto& B:G.Topples10->Scatter.Active)Flying.Add({nullptr,B.P,B.V,B.Spin,B.Q,double(B.Age)});
+ if(G.Topples10)G.Topples10->Scatter.Let();
 }
 void FEcho11::Draw(AZeroRunner& G,float U)
 {

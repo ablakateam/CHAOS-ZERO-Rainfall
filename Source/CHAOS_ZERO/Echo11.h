@@ -22,6 +22,7 @@ struct FShot;
 // has Cause8 3 or 4.
 struct FEcho11
 {
+ friend struct FRecall13; // Shows a round of SOLO with the same tape and the same figure.
  static constexpr int32 Turns=3;
  static constexpr float Every=1.f/30.f;   // Between two samples of a tape.
  static constexpr float Warning=3.f;      // The street tells that the turn is ending.
@@ -127,6 +128,7 @@ private:
  UStaticMeshComponent* Thing(const AZeroRunner& G,int32 Who,int32 I) const;
  void Build(AZeroRunner& G);
  void Sample(AZeroRunner& G,int32 Who);
+ void Write(AZeroRunner& G,int32 Who,FTape& Tape,float At); // One moment of a fighter onto a tape.
  bool Read(const FTape& Tape,float At,TArray<FTransform>& Out,FTransform& Root,uint8& Items,TArray<FTransform,TInlineAllocator<6>>& Things) const;
  void Show(AZeroRunner& G,int32 Who,const FTape& Tape,float At,float Fade,float Heat);
  void Hide(int32 Who);

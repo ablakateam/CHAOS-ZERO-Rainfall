@@ -22,6 +22,7 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "Edge13.h"
+#include "Recall13.h"
 
 void AZeroRunner::ClearRound()
 {
@@ -54,6 +55,7 @@ void AZeroRunner::Start(int NextSeed)
 {
  const bool Retry42=Screen==EScreen::Pause||Screen==EScreen::Results;
  const bool FromRubble5=Crushed&&Finale5.Active;
+ if(Recall13)Recall13->Reset();
  ClearRound();Seed=NextSeed;Rand.Initialize(Seed);CityRand.Initialize(Seed+3945);PaperRandom.Initialize(Seed+872);Ammo=Versus8?FDuel8::Magazine:Budget;Tool=0;
  SetActorLocationAndRotation(Home,FRotator::ZeroRotator,false,nullptr,ETeleportType::TeleportPhysics);
  GetCharacterMovement()->StopMovementImmediately();
@@ -66,6 +68,7 @@ void AZeroRunner::Start(int NextSeed)
  }
  OpenRound8();
  if(Echo11&&Echo11->Turning())return; // The turn of time has its own sound.
+ if(Recall13&&Recall13->On)return;
  if(Retry42)Cue42("Retry","retry",{},.6f,4);
  Cue42("Round_Start","round_start",{},.84f,4);
  Cue42("Grip","pickup",Origin(),.48f);
@@ -210,9 +213,10 @@ bool AZeroRunner::InDanger() const
 }
 void AZeroRunner::Crush(FVector Location,FVector ImpactVelocity,FVector ImpactNormal,UPrimitiveComponent* Fragment)
 {
- if(Screen!=EScreen::Run||Crushed||(SafetyProbe&&(Test||(Capture&&Reel42=="Edge13"))))return;
+ if(Screen!=EScreen::Run||Crushed||(SafetyProbe&&(Test||(Capture&&(Reel42=="Edge13"||Reel42=="Recall13")))))return;
  // Once AXIOM is down the round is decided. Late rubble cannot flip it.
  if(Versus8&&Duel8&&Duel8->Stage!=EStage8::Fight)return;
+ if(Recall13&&Recall13->On)return; // Nobody is there.
  const FVector ApproachSpeed7=GetVelocity()*FVector(1.,1.,0.);
  Crushed=true;CrushPoint=Location;Chase=0;Inspect=false;
 #if UE_BUILD_DEVELOPMENT
@@ -490,9 +494,21 @@ void AZeroRunner::Step(float Dt)
   }
  }
  if(BestContact>0.f)BreakCue(BitCue,BitPoint,.09f+.11f*FMath::Sqrt(BestContact/(BestContact+3200000.f)),BitMass);
- if(!Free&&!Versus8&&Ammo==0&&!Pending&&Shots.IsEmpty()){
+ // One slab that keeps turning over does not hold up the end of a round that is shown again anyway.
+ if(Pending&&!Free&&!Versus8&&Ammo==0&&Shots.IsEmpty()&&Recall13&&Recall13->Wanted(*this)&&!(Topples10&&Topples10->Live.Num())&&
+    !City.ContainsByPredicate([](const FBlockSection& B){return !B.Down&&B.Delay>=0.f;})){
+  Recall13->Idle+=Dt;
+  if(Recall13->Idle>3.4f)Pending=false;
+ }else if(Recall13&&Pending)Recall13->Idle=0.f;
+ if(!Free&&!Versus8&&Ammo==0&&!Pending&&Shots.IsEmpty()&&!(Recall13&&Recall13->On)){
   Settle+=Dt;
-  if(Settle>1.18f)Enter(EScreen::Results);
+  // The last house may finish falling before it is shown again.
+  const bool Air13=Recall13&&Recall13->Wanted(*this);
+  if(Settle>(Air13?Topples10&&Topples10->Live.Num()&&Settle<6.f?6.f:1.9f:1.18f)){
+   // The round is over. Once more from above, then the results.
+   if(Air13)Recall13->Begin(*this);
+   else Enter(EScreen::Results);
+  }
  }else Settle=0;
 }
 // One flight model for both sides. The rival's items keep flying while the
@@ -534,6 +550,7 @@ void AZeroRunner::StepShots8(float Dt,bool RivalOnly)
    }
    A.V=A.V.Size()*(A.AimPoint-A.P).GetSafeNormal();
    if(Echo11&&Echo11->On)Echo11->Note(*this,A,Dt-FlightDt);
+   if(Recall13)Recall13->Note(*this,A,Dt-FlightDt);
 #if UE_BUILD_DEVELOPMENT
    if(Capture&&Reel42.StartsWith(TEXT("Hands"))){
     UE_LOG(LogTemp,Display,TEXT("Arc7 release %d %d %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f"),

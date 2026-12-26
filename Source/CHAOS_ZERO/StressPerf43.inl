@@ -74,13 +74,14 @@ static bool Tick(AZeroRunner& G,FPerfTitle42& S)
  int Down=0;
  for(const auto& Section:G.City)if(Section.Down)++Down;
  const bool Settled=Down==G.City.Num()&&G.Masonry.IsEmpty()&&G.Runout.IsEmpty();
- // The same limit as in Proof.cpp. All 71 sections at once need 24 to 35 s to come to rest.
- if(Elapsed<=40.&&(Elapsed<=15.||!Settled))return false;
+ // The same limit as in Proof.cpp. All 71 sections at once need 24 to 45 s to come to rest since R13 breaks
+ // them into half as many pieces again.
+ if(Elapsed<=60.&&(Elapsed<=15.||!Settled))return false;
  S.Complete=true;
  const FIntPoint Size=GEngine->GameViewport->Viewport->GetSizeXY();
  float Scale=0,Normalized=0,Minimum=0,Maximum=0;
  Settings->GetResolutionScaleInformationEx(Normalized,Scale,Minimum,Maximum);
- const bool Valid=S.ImpactOK&&Settled&&Down>0&&G.Towers==G.TowerCount&&G.Towers>0&&G.PeakFalls>0&&G.PeakFalls<=104&&
+ const bool Valid=S.ImpactOK&&Settled&&Down>0&&G.Towers==G.TowerCount&&G.Towers>0&&G.PeakFalls>0&&G.PeakFalls<=Rigid13::Falls(G)&&
   !G.Crushed&&G.Screen==EScreen::Run&&G.Test&&G.SafetyProbe&&!G.Capture&&!G.Demo&&
   G.Quality==2&&G.Seed==2099&&Size==FIntPoint(1920,1080)&&!Settings->IsVSyncEnabled()&&
   FMath::IsNearlyEqual(Scale,85.f,.1f)&&Settings->GetFrameRateLimit()==60.f&&S.Game.Num()>0;

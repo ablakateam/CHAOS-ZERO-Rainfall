@@ -3,7 +3,7 @@
 The Development build can play itself. That is how we find out whether a change broke something, and how all pictures on the front page were taken. The tests need the content, so for now they are mostly here to read.
 
 > [!IMPORTANT]
-> Run automatic tests with `-RenderOffscreen -d3d11`, one after another. They need no window, and the freezes described in the README have only ever happened with the game on a monitor.
+> Run automatic tests with `-RenderOffscreen -d3d11`, one after another. They need no window and leave the monitor to you.
 
 ## The runner
 
@@ -32,6 +32,9 @@ python Scripts\Verify.py Development Test MyFirstRun --revision R13 --size 1600x
 | `Fall10` | do six houses lean and fall as they should? |
 | `Burial8`, `Death10`, `Kill10`, `Blow12` | is the fall of a fighter right, and does the camera see it? |
 | `Edge13` | can debris push somebody out of the map? |
+| `Study13` | how do houses fall and break, and would a person in front of them live? `-ZeroManner13=0` to `5` chooses the way |
+| `Recall13` | does the flight over a SOLO round show the same round? |
+| `Settings13` | does a new resolution apply, ask and stay? |
 | `Menu11` | every page of the menu |
 | `Alley10`, `Signs9` | the signs, one by one |
 
