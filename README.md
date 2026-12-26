@@ -196,7 +196,7 @@ The game has a recorder like the one in an aeroplane. Once a second it writes a 
 
 ## 🧰 For developers
 
-The complete C++ source of the game is here, about 45,000 lines, together with its configuration, the tools that build and test it and the script of the installer. The art, animation and sound are **not** in the repository, because a part of them comes from Epic's sample packs and may only be passed on inside the finished game.
+The complete C++ source of the game is here, about 48,000 lines, together with its configuration, the tools that build and test it and the script of the installer. The art, animation and sound are **not** in the repository, because a part of them comes from Epic's sample packs and may only be passed on inside the finished game.
 
 | Read this | For |
 |---|---|
