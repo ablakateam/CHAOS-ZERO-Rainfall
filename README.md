@@ -53,10 +53,10 @@ Short clips, filmed in the game itself. Click one and it plays in your browser.
 
 <table>
 <tr>
-<td width="25%"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#how-to"><img src="media/watch-how-to.webp" alt="Play the clip: how to destroy a city" width="100%"></a><br><b>🪨 How to destroy a city</b><br>Four steps, one stone. 21 s</td>
-<td width="25%"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#echo"><img src="media/watch-echo.webp" alt="Play the clip: Nova throws next to her own golden shadow" width="100%"></a><br><b>⏳ Fight beside yourself</b><br>What ECHO does. 20 s</td>
-<td width="25%"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#buried"><img src="media/watch-buried.webp" alt="Play the clip: a house comes down on Nova, seen from its roof" width="100%"></a><br><b>⏱️ Two seconds</b><br>All the warning you get. 24 s</td>
-<td width="25%"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#six-ways"><img src="media/watch-six-ways.webp" alt="Play the clip: a building twists as it falls" width="100%"></a><br><b>🎲 Six ways down</b><br>One building, six endings. 19 s</td>
+<td width="25%" valign="top"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#how-to"><img src="media/watch-how-to.webp" alt="Play the clip: how to destroy a city" width="100%"></a><br><b>🪨 How to destroy a city</b><br>Four steps, one stone. 21 s</td>
+<td width="25%" valign="top"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#echo"><img src="media/watch-echo.webp" alt="Play the clip: Nova throws next to her own golden shadow" width="100%"></a><br><b>⏳ Fight beside yourself</b><br>What ECHO does. 20 s</td>
+<td width="25%" valign="top"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#buried"><img src="media/watch-buried.webp" alt="Play the clip: a house comes down on Nova, seen from its roof" width="100%"></a><br><b>⏱️ Two seconds</b><br>All the warning you get. 24 s</td>
+<td width="25%" valign="top"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#six-ways"><img src="media/watch-six-ways.webp" alt="Play the clip: a building twists as it falls" width="100%"></a><br><b>🎲 Six ways down</b><br>One building, six endings. 19 s</td>
 </tr>
 </table>
 

@@ -53,10 +53,10 @@
 
 <table>
 <tr>
-<td width="25%"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#how-to"><img src="media/watch-how-to.webp" alt="Включить ролик: как разрушить город" width="100%"></a><br><b>🪨 Как разрушить город</b><br>Четыре шага, один камень. 21 с</td>
-<td width="25%"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#echo"><img src="media/watch-echo.webp" alt="Включить ролик: Nova бросает рядом со своей золотой тенью" width="100%"></a><br><b>⏳ Бой рядом с собой</b><br>Что делает режим ECHO. 20 с</td>
-<td width="25%"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#buried"><img src="media/watch-buried.webp" alt="Включить ролик: дом падает на Nova, вид с его крыши" width="100%"></a><br><b>⏱️ Две секунды</b><br>Больше предупреждений не будет. 24 с</td>
-<td width="25%"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#six-ways"><img src="media/watch-six-ways.webp" alt="Включить ролик: здание закручивается в падении" width="100%"></a><br><b>🎲 Шесть падений</b><br>Один дом, шесть концовок. 19 с</td>
+<td width="25%" valign="top"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#how-to"><img src="media/watch-how-to.webp" alt="Включить ролик: как разрушить город" width="100%"></a><br><b>🪨 Как разрушить город</b><br>Четыре шага, один камень. 21 с</td>
+<td width="25%" valign="top"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#echo"><img src="media/watch-echo.webp" alt="Включить ролик: Nova бросает рядом со своей золотой тенью" width="100%"></a><br><b>⏳ Бой рядом с собой</b><br>Что делает режим ECHO. 20 с</td>
+<td width="25%" valign="top"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#buried"><img src="media/watch-buried.webp" alt="Включить ролик: дом падает на Nova, вид с его крыши" width="100%"></a><br><b>⏱️ Две секунды</b><br>Больше предупреждений не будет. 24 с</td>
+<td width="25%" valign="top"><a href="https://ablakateam.github.io/CHAOS-ZERO-Rainfall/#six-ways"><img src="media/watch-six-ways.webp" alt="Включить ролик: здание закручивается в падении" width="100%"></a><br><b>🎲 Шесть падений</b><br>Один дом, шесть концовок. 19 с</td>
 </tr>
 </table>
 
